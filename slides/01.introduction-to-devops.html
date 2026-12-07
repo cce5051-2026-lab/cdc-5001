@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 01 · Introduction to DevOps</title>
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+
+<!-- Arrowheads shared by the diagrams in this deck -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="reveal"><div class="slides">
+
+<!-- 1 · Title -->
+<section class="title" data-state="title-slide">
+  <div class="kicker">CCE 5001 · Lesson 01</div>
+  <h1>Introduction to DevOps</h1>
+  <p class="sub">How teams get a change to their users quickly, and keep the system running while they do it</p>
+</section>
+
+<!-- 2 · Opening scenario -->
+<section>
+  <div class="kicker">Opening scenario</div>
+  <h2>A one-line fix takes 5 days</h2>
+  <p>A bank's UPI app shows “Pya to” instead of “Pay to” on the payment screen. The fix is one line. <span class="muted">(An invented example.)</span></p>
+  <table class="tight">
+    <tr><th>Step</th><th>Work</th><th>Wait before it starts</th></tr>
+    <tr><td>Write the fix</td><td>1 hour</td><td>None</td></tr>
+    <tr><td>Code review</td><td>30 minutes</td><td>1 day</td></tr>
+    <tr><td>Manual testing</td><td>4 hours</td><td>2 days</td></tr>
+    <tr><td>Change approval</td><td>30 minutes</td><td>1 day</td></tr>
+    <tr><td>Release night</td><td>2 hours</td><td>1 day</td></tr>
+    <tr><td><b>Total</b></td><td><b>8 hours</b></td><td><b>5 days</b></td></tr>
+  </table>
+  <p class="take fragment">8 hours of work, 5 days of waiting.</p>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2>Development and operations were rewarded for opposite things</h2>
+  <table>
+    <tr><th></th><th>Development</th><th>Operations</th></tr>
+    <tr><th>Judged on</th><td>Features delivered</td><td>Uptime</td></tr>
+    <tr><th>Prefers</th><td>Frequent change</td><td>As little change as possible</td></tr>
+    <tr><th>Sees a release as</th><td>The end of the work</td><td>The start of the risk</td></tr>
+    <tr><th>When it breaks</th><td>“It works on my machine”</td><td>“Your code broke the server”</td></tr>
+  </table>
+  <p class="take">Each team did its own job well, and releases were still slow and painful.</p>
+</section>
+
+<!-- 4 · Divider -->
+<section class="divider">
+  <div class="num">01</div>
+  <h2>What DevOps is</h2>
+  <p>One team, three principles, five checks</p>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2>One team builds and runs the software</h2>
+  <svg class="d" viewBox="0 0 1170 430" role="img" aria-label="Before: development and operations are separate teams with a wall between them, and a release is thrown over the wall. After: one team builds, deploys, watches and fixes the software in a loop.">
+    <text class="b big" x="30" y="40">Before</text>
+    <rect class="box" x="30" y="110" width="210" height="100" rx="12"/><text class="b" x="55" y="155">Development</text><text class="s" x="55" y="188">judged on features</text>
+    <rect class="box" x="370" y="110" width="210" height="100" rx="12"/><text class="b" x="395" y="155">Operations</text><text class="s" x="395" y="188">judged on uptime</text>
+    <line class="cross" x1="305" y1="80" x2="305" y2="250"/>
+    <path class="arrow" d="M200,108 C250,20 360,20 410,104"/>
+    <text class="s" x="30" y="300">A release is thrown over the wall.</text>
+    <text class="s" x="30" y="332">When it breaks, each side blames the other.</text>
+    <line x1="615" y1="30" x2="615" y2="400" stroke="var(--rule)" stroke-width="3"/>
+    <text class="b big" x="650" y="40">After</text>
+    <rect class="frame" x="650" y="65" width="500" height="345" rx="16"/>
+    <text class="b acc" x="675" y="105">One team</text>
+    <rect class="pod" x="690" y="135" width="180" height="70" rx="12"/><text class="b" x="780" y="179" text-anchor="middle">Build</text>
+    <rect class="pod" x="940" y="135" width="180" height="70" rx="12"/><text class="b" x="1030" y="179" text-anchor="middle">Deploy</text>
+    <rect class="pod" x="940" y="300" width="180" height="70" rx="12"/><text class="b" x="1030" y="344" text-anchor="middle">Watch</text>
+    <rect class="pod" x="690" y="300" width="180" height="70" rx="12"/><text class="b" x="780" y="344" text-anchor="middle">Fix</text>
+    <path class="arrow acc" d="M872,170 L936,170"/>
+    <path class="arrow acc" d="M1030,207 L1030,296"/>
+    <path class="arrow acc" d="M938,335 L874,335"/>
+    <path class="arrow acc" d="M780,298 L780,209"/>
+    </svg>
+  <p class="take">The people who write a change also help to deploy it, watch it and fix it.</p>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2>The idea grew out of agile development</h2>
+  <table class="tight">
+    <tr><th>Year</th><th>What happened</th></tr>
+    <tr><td>2008</td><td>Patrick Debois presents “Agile Infrastructure and Operations” at the Agile 2008 conference in Toronto</td></tr>
+    <tr><td>2009</td><td>John Allspaw and Paul Hammond describe 10+ deployments a day at Flickr</td></tr>
+    <tr><td>2009</td><td>The first DevOpsDays is held in Ghent, Belgium, and the name sticks</td></tr>
+    <tr><td>2013</td><td><em>The Phoenix Project</em> explains the ideas through a novel</td></tr>
+    <tr><td>2018</td><td><em>Accelerate</em> links these practices to better results, using survey data</td></tr>
+  </table>
+  <p class="src">Sources: <a href="https://jedi.be/blog/2008/agile-2008-toronto-agile-infrastructure-and-operations-presentation/">Debois, jedi.be (2008)</a> · <a href="https://www.youtube.com/watch?v=LdOe18KhtT4">Allspaw and Hammond, Velocity 2009</a> · <a href="https://devopsdays.org/events/2009-ghent/">devopsdays.org</a> · <a href="https://itrevolution.com/product/the-phoenix-project/">IT Revolution</a></p>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2>Three principles sit behind the practices</h2>
+  <ol class="lead">
+    <li><b>Flow:</b> move work from idea to user in small pieces, and remove whatever makes it wait.</li>
+    <li><b>Feedback:</b> find out about a problem within minutes, while the change is still fresh.</li>
+    <li><b>Continual learning:</b> run experiments, study failures and share what you find.</li>
+  </ol>
+  <p class="src">Source: <a href="https://itrevolution.com/articles/the-three-ways-principles-underpinning-devops/">IT Revolution, “The Three Ways”</a></p>
+  <p class="take">Gene Kim and his co-authors call these the Three Ways.</p>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2>CALMS checks whether a team is ready</h2>
+  <table class="tight">
+    <tr><th></th><th>Ask the team</th></tr>
+    <tr><th>Culture</th><td>Do developers and operators share the same goals?</td></tr>
+    <tr><th>Automation</th><td>Which steps does someone still do by hand?</td></tr>
+    <tr><th>Lean</th><td>How much work is started but not yet released?</td></tr>
+    <tr><th>Measurement</th><td>How long does a change take to reach users?</td></tr>
+    <tr><th>Sharing</th><td>Who else learns when something fails?</td></tr>
+  </table>
+  <p class="src">Source: <a href="https://www.atlassian.com/devops/frameworks/calms-framework">Atlassian, “CALMS framework”</a></p>
+</section>
+
+<!-- 9 · Divider -->
+<section class="divider">
+  <div class="num">02</div>
+  <h2>From commit to user</h2>
+  <p>The delivery cycle, CI and CD</p>
+</section>
+
+<!-- 10 -->
+<section>
+  <h2>Every change goes round the same eight stages</h2>
+  <svg class="d" viewBox="0 0 1170 580" role="img" aria-label="A ring of eight stages: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor, and back to Plan. What you see in monitoring decides what you plan next.">
+    <path class="arrow" d="M683,90 L798,113"/>
+    <path class="arrow" d="M930,173 L991,245"/>
+    <path class="arrow" d="M991,325 L930,397"/>
+    <path class="arrow" d="M798,457 L683,480"/>
+    <path class="arrow" d="M487,480 L372,457"/>
+    <path class="arrow" d="M240,397 L179,325"/>
+    <path class="arrow" d="M179,245 L240,173"/>
+    <path class="arrow acc" d="M372,113 L487,90"/>
+    <rect class="cp" x="495" y="38" width="180" height="64" rx="12"/><text class="b" x="585" y="79" text-anchor="middle">Plan</text>
+    <rect class="box" x="806" y="101" width="180" height="64" rx="12"/><text class="b" x="896" y="142" text-anchor="middle">Code</text>
+    <rect class="box" x="935" y="253" width="180" height="64" rx="12"/><text class="b" x="1025" y="294" text-anchor="middle">Build</text>
+    <rect class="box" x="806" y="405" width="180" height="64" rx="12"/><text class="b" x="896" y="446" text-anchor="middle">Test</text>
+    <rect class="box" x="495" y="468" width="180" height="64" rx="12"/><text class="b" x="585" y="509" text-anchor="middle">Release</text>
+    <rect class="box" x="184" y="405" width="180" height="64" rx="12"/><text class="b" x="274" y="446" text-anchor="middle">Deploy</text>
+    <rect class="box" x="55" y="253" width="180" height="64" rx="12"/><text class="b" x="145" y="294" text-anchor="middle">Operate</text>
+    <rect class="cp" x="184" y="101" width="180" height="64" rx="12"/><text class="b" x="274" y="142" text-anchor="middle">Monitor</text>
+    <text x="585" y="277" text-anchor="middle">What you see in monitoring</text>
+    <text x="585" y="309" text-anchor="middle">decides what you plan next</text>
+    </svg>
+</section>
+
+<!-- 11 -->
+<section>
+  <h2>Each stage has its own tools</h2>
+  <table class="tight">
+    <tr><th>Stage</th><th>What happens</th><th>Example tools</th></tr>
+    <tr><td>Plan</td><td>Agree on the next small change</td><td>GitHub Issues, Jira</td></tr>
+    <tr><td>Code</td><td>Write it and review it</td><td>Git, GitHub</td></tr>
+    <tr><td>Build</td><td>Turn source code into something runnable</td><td>Maven, Docker</td></tr>
+    <tr><td>Test</td><td>Check it automatically</td><td>pytest, JUnit, Selenium</td></tr>
+    <tr><td>Release</td><td>Store an approved version</td><td>GitHub Releases, Nexus</td></tr>
+    <tr><td>Deploy</td><td>Put that version on the servers</td><td>Ansible, Argo CD</td></tr>
+    <tr><td>Operate</td><td>Keep it running</td><td>Kubernetes, Terraform</td></tr>
+    <tr><td>Monitor</td><td>Watch how it behaves</td><td>Prometheus, Grafana</td></tr>
+  </table>
+  <p class="take">Learn what each stage does first; the tools change every few years.</p>
+</section>
+
+<!-- 12 -->
+<section>
+  <h2>Continuous integration finds conflicts while they are small</h2>
+  <ol class="lead">
+    <li>Everyone merges to the main branch <b>at least once a day</b>.</li>
+    <li>Every push triggers an automatic <b>build and test</b>.</li>
+    <li>A broken build is fixed <b>before any new work starts</b>.</li>
+  </ol>
+  <p class="src">Source: <a href="https://martinfowler.com/articles/continuousIntegration.html">Martin Fowler, “Continuous Integration”</a></p>
+  <p class="take fragment">Two branches that stay apart for a month can disagree in hundreds of places. After a day, they might disagree in one.</p>
+</section>
+
+<!-- 13 -->
+<section>
+  <h2>Delivery and deployment differ by one decision</h2>
+  <table>
+    <tr><th></th><th>Continuous delivery</th><th>Continuous deployment</th></tr>
+    <tr><th>Build and test</th><td>Automatic</td><td>Automatic</td></tr>
+    <tr><th>Ready to release</th><td>Always</td><td>Always</td></tr>
+    <tr><th>Going live</th><td><b>A person decides</b></td><td><b>Automatic if the tests pass</b></td></tr>
+    <tr><th>Suits</th><td>Releases that need a sign-off</td><td>Web services that are easy to roll back</td></tr>
+  </table>
+  <p class="src">Source: <a href="https://martinfowler.com/bliki/ContinuousDelivery.html">Martin Fowler, “Continuous Delivery”</a></p>
+  <p class="take">Both are shortened to CD, so ask which one people mean.</p>
+</section>
+
+<!-- 14 -->
+<section>
+  <div class="kicker">GitHub Actions</div>
+  <h2>A pipeline is a file in your repository</h2>
+  <div class="cols wide-left">
+    <pre class="yaml"><code class="language-yaml" data-trim>
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -r requirements.txt
+      - run: pytest
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./deploy.sh
+    </code></pre>
+    <div>
+      <p>This file runs the tests on every push.</p>
+      <p><code>needs: test</code> stops the deployment if a test fails.</p>
+      <p><code>if:</code> allows only the main branch to deploy.</p>
+      <p class="src">Source: <a href="https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions">GitHub Docs, “Workflow syntax”</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · Divider -->
+<section class="divider">
+  <div class="num">03</div>
+  <h2>Measuring it</h2>
+  <p>Speed and stability, and what DevOps is not</p>
+</section>
+
+<!-- 16 -->
+<section>
+  <h2>Five measures show whether it is working</h2>
+  <table>
+    <tr><th>Measure</th><th>Question it answers</th></tr>
+    <tr><th>Change lead time</th><td>How long does a commit take to reach production?</td></tr>
+    <tr><th>Deployment frequency</th><td>How often do we deploy?</td></tr>
+    <tr><th>Failed deployment recovery time</th><td>How quickly do we recover from a deployment that fails?</td></tr>
+    <tr><th>Change fail rate</th><td>What share of deployments need immediate fixing?</td></tr>
+    <tr><th>Deployment rework rate</th><td>What share of deployments are unplanned fixes for incidents?</td></tr>
+  </table>
+  <p class="src">Source: <a href="https://dora.dev/guides/dora-metrics-four-keys/">DORA, “Software delivery performance metrics”</a></p>
+  <p class="take">The first three measure speed, the last two stability. Strong teams do well on both.</p>
+</section>
+
+<!-- 17 -->
+<section>
+  <h2>Buying a tool does not give you DevOps</h2>
+  <table>
+    <tr><th>You may hear</th><th>What goes wrong</th></tr>
+    <tr><td>“We have a DevOps team”</td><td>A third team is one more place for work to wait</td></tr>
+    <tr><td>“We installed Jenkins”</td><td>An automated build helps little if releases stay monthly</td></tr>
+    <tr><td>“Developers do operations now”</td><td>Operations skills are still needed, inside the team</td></tr>
+    <tr><td>“Faster means riskier”</td><td>Small changes are easier to check and to undo</td></tr>
+  </table>
+</section>
+
+<!-- 18 -->
+<section>
+  <h2>The same fix can now go live the same day</h2>
+  <table>
+    <tr><th>It used to wait for</th><th>Days</th><th>What replaces the wait</th></tr>
+    <tr><td>Code review</td><td>1</td><td>Small changes, reviewed the same day</td></tr>
+    <tr><td>Manual testing</td><td>2</td><td>Automated tests on every push</td></tr>
+    <tr><td>Change approval</td><td>1</td><td>Peer review, with a record kept by the pipeline</td></tr>
+    <tr><td>Release night</td><td>1</td><td>Deployment at any time, with a quick way back</td></tr>
+  </table>
+  <p class="take">The work stayed the same. The waiting went away.</p>
+</section>
+
+<!-- 19–22 · Checks -->
+<section>
+  <div class="kicker">Check 1</div>
+  <p class="q">A team releases once a month, and each release has about 200 changes. One release breaks the payment screen. Why is it hard to fix quickly?</p>
+  <div class="a fragment">Any of the 200 changes could be the cause, and they were written weeks ago. Small, frequent releases make the cause easy to find and to undo.</div>
+</section>
+
+<section>
+  <div class="kicker">Check 2</div>
+  <p class="q">A bank wants every release to pass automated tests, but a manager must approve before it goes live. Continuous delivery or continuous deployment?</p>
+  <div class="a fragment">Continuous delivery. Every version is ready to release, but a person decides when it goes live.</div>
+</section>
+
+<section>
+  <div class="kicker">Check 3</div>
+  <p class="q">“We hired a DevOps team and installed Jenkins, so we do DevOps now.” What is missing?</p>
+  <div class="a fragment">Shared responsibility. A separate DevOps team adds one more hand-off, and a tool does not change how often the team releases or who fixes production.</div>
+</section>
+
+<section>
+  <div class="kicker">Check 4</div>
+  <p class="q">Which DORA measures tell you about stability rather than speed?</p>
+  <div class="a fragment">Change fail rate and deployment rework rate.</div>
+</section>
+
+<!-- 23 · Exit question -->
+<section>
+  <div class="kicker">Exit question</div>
+  <p class="q">Pick a project you have worked on. List every step from commit to user, write down the work and the wait for each, and decide which wait you would remove first.</p>
+  <div class="a fragment">A good answer names a specific wait, such as manual testing, and the practice that removes it, such as automated tests on every push.</div>
+</section>
+
+<!-- 24 · Read next -->
+<section class="title">
+  <div class="kicker">Read next</div>
+  <h2>After class</h2>
+  <ul class="refs">
+    <li><a href="../lessons/01.introduction-to-devops.html">Lesson 01 page</a> <span class="why">· key ideas, homework, quiz</span></li>
+    <li><a href="https://dora.dev/guides/dora-metrics-four-keys/">DORA, “Software delivery performance metrics”</a> <span class="why">· the five measures</span></li>
+    <li><a href="https://martinfowler.com/articles/continuousIntegration.html">Martin Fowler, “Continuous Integration”</a> <span class="why">· CI practices in detail</span></li>
+  </ul>
+</section>
+
+</div></div>
+
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/plugin/notes.js"></script>
+<script src="vendor/reveal/plugin/highlight.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1280,
+    height: 720,
+    margin: 0.04,
+    center: false,
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    plugins: [RevealNotes, RevealHighlight]
+  });
+</script>
+</body>
+</html>

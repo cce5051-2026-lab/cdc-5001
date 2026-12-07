@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 01 · Introduction to DevOps</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="kicker"><a href="../index.html">Course home</a> · CCE 5001 · Lesson 01 · <a href="../slides/01.introduction-to-devops.html">Slides</a></div>
+<h1>Introduction to DevOps</h1>
+<p class="lede">How teams get a change to their users quickly, and keep the system running while they do it</p>
+
+<div class="box"><b>45-minute class path.</b> Opening scenario (5 minutes), three concept sections (25 minutes), four check questions (10 minutes), exit question (5 minutes). The homework and quiz below are for after class.</div>
+
+<div class="practice-q recall">
+<p class="meta">Opening scenario · 5 minutes</p>
+<p>A bank's UPI app has a spelling mistake on its payment screen. The fix takes one hour to write, but it reaches users 5 days later. The time goes to waiting for code review, manual testing, change approval and a monthly release night. Suggest what the team should change so that the next fix reaches users the same day. Exact tools are not required.</p>
+</div>
+
+<h2>Why this matters</h2>
+<p>In the scenario, the work itself is quick. The waiting is what makes the release slow and risky. DevOps is the set of practices that removes those waits. It is the base for the rest of this course: containers, pipelines, Kubernetes and infrastructure as code are all tools for the same goal.</p>
+
+<h2>Key ideas</h2>
+<p><b>One team builds and runs the software.</b> Before DevOps, developers were judged on features and operators on uptime, so a release was the end of the work for one team and the start of the risk for the other. DevOps puts both jobs in one team: the people who write a change also deploy it, watch it and fix it.</p>
+<p><b>The Three Ways.</b> Flow: move work in small pieces and remove waits. Feedback: find problems within minutes. Continual learning: experiment, study failures and share what you find.</p>
+<p><b>CALMS</b> is a checklist for a team: Culture, Automation, Lean, Measurement, Sharing.</p>
+<p><b>The delivery cycle</b> has eight stages: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor. What you learn from monitoring decides what you plan next.</p>
+<p><b>CI and CD.</b> Continuous integration means everyone merges to the main branch at least daily, and every push is built and tested automatically. Continuous delivery keeps every version ready to release, with a person deciding when it goes live. Continuous deployment releases automatically when the tests pass.</p>
+<p><b>Measure it.</b> DORA's five measures are change lead time, deployment frequency and failed deployment recovery time (speed), and change fail rate and deployment rework rate (stability). Strong teams do well on both groups.</p>
+<p class="aside">Think of a railway reservation counter where one clerk writes the ticket, but a second clerk in another room must stamp it, and stamping is done only on Fridays. Each clerk works quickly; the passenger still waits a week. DevOps puts both clerks at the same counter.</p>
+
+<h2>Homework</h2>
+
+<div class="practice-q recall">
+<p class="meta">Practice 1 · 5 marks · 9 minutes</p>
+<p>An ed-tech start-up releases its mobile app once a month. Each release has about 150 changes, needs a full day of manual testing, and is pushed out on a Saturday night. Last month a release broke the login screen and it took two days to find which change caused it. The team needs:</p>
+<ul class="needs">
+<li>releases that are small enough to check quickly</li>
+<li>a way to know within minutes when a change breaks the build</li>
+<li>a release that does not need a Saturday night</li>
+</ul>
+<ol class="asks">
+<li><span class="am">[1]</span>Name the DevOps principle (one of the Three Ways) the team is breaking most, and why.</li>
+<li><span class="am">[1]</span>Explain how continuous integration would help.</li>
+<li><span class="am">[1]</span>Choose continuous delivery or continuous deployment for a mobile app, and justify it.</li>
+<li><span class="am">[1]</span>Name two DORA measures the team should track, and what they would show today.</li>
+<li><span class="am">[1]</span>Describe the first change you would make next week.</li>
+</ol>
+<textarea aria-label="Answer to practice question 1" placeholder="Write your answer…"></textarea>
+<details><summary>Model answer and marking</summary>
+<ul>
+<li><b>Principle:</b> Flow. Work moves in large monthly batches with long waits, so problems pile up.</li>
+<li><b>CI:</b> everyone merges at least daily and every push is built and tested, so a breaking change is found within minutes and is small enough to trace.</li>
+<li><b>Delivery or deployment:</b> continuous delivery, because app-store releases need a person to submit them; every build is still ready to release.</li>
+<li><b>Measures:</b> deployment frequency (monthly today) and failed deployment recovery time (two days today). Change fail rate is also acceptable.</li>
+<li><b>First change:</b> automate the most common manual tests and run them on every push.</li>
+</ul>
+<p class="marking"><b>Marking (5):</b> principle with reason 1; CI explained 1; delivery or deployment with justification 1; two measures with current values 1; a specific first step 1.</p>
+</details></div>
+
+<div class="practice-q recall">
+<p class="meta">Practice 2 · 5 marks · 9 minutes</p>
+<p>A college IT cell says, “We have DevOps now: we hired a DevOps engineer and installed Jenkins.” Developers still hand a ZIP file to the IT cell for every release, and the IT cell deploys it when it has time.</p>
+<ol class="asks">
+<li><span class="am">[2]</span>Explain why this is not DevOps, using CALMS.</li>
+<li><span class="am">[2]</span>Suggest two changes that would make it DevOps.</li>
+<li><span class="am">[1]</span>Name one measure that would show whether the changes worked.</li>
+</ol>
+<textarea aria-label="Answer to practice question 2" placeholder="Write your answer…"></textarea>
+<details><summary>Model answer and marking</summary>
+<ul>
+<li><b>Why not:</b> Culture is unchanged, since developers and the IT cell still have separate goals and a hand-off. Automation stops at the build, because deployment is manual. There is no Measurement of how long a release takes.</li>
+<li><b>Changes:</b> developers and the IT cell share responsibility for deploying and watching the app; the pipeline deploys automatically after tests and approval.</li>
+<li><b>Measure:</b> change lead time, from commit to production.</li>
+</ul>
+<p class="marking"><b>Marking (5):</b> two CALMS gaps explained 2; two concrete changes 2; one relevant measure 1.</p>
+</details></div>
+
+<h2>Check yourself</h2>
+<p class="aside">Pick an answer, then read the explanation.</p>
+
+<div class="quiz" data-answer="1" data-explain="Large batches hide the cause. Small, frequent releases make it easy to find and undo.">
+<p class="q">1. A team releases once a month with about 200 changes per release. One release breaks payments. What makes it hard to fix?</p>
+<button>The team uses the wrong programming language</button>
+<button>Any of 200 old changes could be the cause</button>
+<button>Monthly releases are too fast to test</button>
+<div class="fb"></div></div>
+
+<div class="quiz" data-answer="1" data-explain="In continuous delivery every version is ready, but a person decides when to release.">
+<p class="q">2. Every version is tested automatically, and a manager approves before it goes live. What is this?</p>
+<button>Continuous integration only</button>
+<button>Continuous delivery</button>
+<button>Continuous deployment</button>
+<div class="fb"></div></div>
+
+<div class="quiz" data-answer="2" data-explain="Change fail rate and deployment rework rate measure stability; the other three measure speed.">
+<p class="q">3. Which of these is a DORA stability measure?</p>
+<button>Deployment frequency</button>
+<button>Change lead time</button>
+<button>Change fail rate</button>
+<div class="fb"></div></div>
+
+<div class="quiz" data-answer="1" data-explain="DevOps gives one team responsibility for building and running the software. Tools support that change.">
+<p class="q">4. What does DevOps change first?</p>
+<button>The tools a team buys</button>
+<button>Who is responsible for running the software</button>
+<button>The programming language</button>
+<div class="fb"></div></div>
+
+<div class="quiz recall">
+<p class="q">5. Exit question: list every step from commit to user in a project you know, with the work and the wait for each. Which wait would you remove first, and how?</p>
+<textarea aria-label="Answer to the exit question" placeholder="Your answer, from memory…"></textarea>
+<details><summary>Compare with a model answer</summary>
+<p>A good answer names a specific wait, for example “2 days for manual testing”, and a practice that removes it, for example “automated tests on every push”.</p>
+</details>
+</div>
+
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://dora.dev/guides/dora-metrics-four-keys/">DORA, “DORA's software delivery performance metrics”</a><br><span class="why">The five measures, with definitions.</span></li>
+<li><a href="https://martinfowler.com/articles/continuousIntegration.html">Martin Fowler, “Continuous Integration”</a><br><span class="why">The standard description of CI practices.</span></li>
+<li><a href="https://martinfowler.com/bliki/ContinuousDelivery.html">Martin Fowler, “Continuous Delivery”</a><br><span class="why">A short page on delivery versus deployment.</span></li>
+<li><a href="https://itrevolution.com/articles/the-three-ways-principles-underpinning-devops/">Gene Kim, “The Three Ways: The Principles Underpinning DevOps”</a><br><span class="why">Flow, Feedback and Continual learning.</span></li>
+<li><a href="https://www.atlassian.com/devops/frameworks/calms-framework">Atlassian, “CALMS framework”</a><br><span class="why">Each CALMS letter explained.</span></li>
+<li><a href="https://www.youtube.com/watch?v=LdOe18KhtT4">John Allspaw and Paul Hammond, “10+ Deploys per Day” (Velocity 2009, video)</a><br><span class="why">The Flickr talk that started the conversation.</span></li>
+<li><a href="https://jedi.be/blog/2008/agile-2008-toronto-agile-infrastructure-and-operations-presentation/">Patrick Debois, “Agile 2008 Toronto: Agile Infrastructure and Operations”</a><br><span class="why">The 2008 talk.</span></li>
+<li><a href="https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions">GitHub Docs, “Workflow syntax for GitHub Actions”</a><br><span class="why">Reference for the pipeline file on slide 14.</span></li>
+<li>Book: Nicole Forsgren, Jez Humble and Gene Kim, <em>Accelerate</em> (IT Revolution, 2018)<br><span class="why">The research behind the DORA measures.</span></li>
+</ul>
+<p class="checked">Links checked on 7 December 2026.</p>
+
+<nav class="course"><a href="../index.html">← Course home</a><a href="../slides/01.introduction-to-devops.html">Lesson 01 slides →</a></nav>
+</main><script src="../assets/quiz.js"></script></body></html>
