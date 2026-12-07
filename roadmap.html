@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CCE 5001 DevOps for Cloud: the course roadmap, from Git to observability.">
+  <title>CCE 5001 · DevOps Roadmap</title>
+  <style>
+    :root {
+      --ink: #111;
+      --muted: #555;
+      --bg: #fff;
+      --topic: #fdff00;
+      --sub: #ffe599;
+      --done: #c9d1d9;
+      --line: #2b78e4;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink);
+      font: 16px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    a { color: inherit; }
+
+    header.top { max-width: 900px; margin: 0 auto; padding: 48px 20px 8px; text-align: center; }
+    .back { display: inline-block; font-size: 14px; color: var(--muted); text-decoration: none; margin-bottom: 18px; }
+    .back:hover { color: var(--ink); text-decoration: underline; }
+    h1 { font-size: clamp(32px, 5vw, 48px); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .lede { margin: 0 auto 20px; max-width: 620px; color: var(--muted); }
+
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; font-size: 14px; }
+    .progress { display: flex; align-items: center; gap: 10px; }
+    .bar { width: 160px; height: 8px; background: #eee; border-radius: 99px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; width: 0; background: #16a34a; transition: width .25s; }
+    .legend { display: flex; gap: 14px; color: var(--muted); }
+    .legend i { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+    button.reset { font: inherit; font-size: 13px; background: none; border: 1px solid #ccc; border-radius: 4px; padding: 3px 10px; cursor: pointer; color: var(--muted); }
+    button.reset:hover { border-color: var(--ink); color: var(--ink); }
+
+    /* ---------- roadmap canvas ---------- */
+    .map { position: relative; max-width: 1040px; margin: 24px auto 64px; padding: 0 20px; }
+    svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    svg.wires .spine { stroke: var(--line); stroke-width: 3.5; fill: none; }
+    svg.wires .branch { stroke: var(--line); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; fill: none; }
+
+    .endpoint { position: relative; z-index: 1; display: flex; justify-content: center; margin: 0 0 40px; }
+    .endpoint span { background: var(--ink); color: #fff; font-weight: 700; padding: 8px 22px; border-radius: 99px; font-size: 15px; }
+    .endpoint.end { margin: 40px 0 0; }
+
+    .step { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr minmax(240px, 300px) 1fr;
+      column-gap: 90px; align-items: center; margin-bottom: 56px; }
+    .side { display: flex; flex-direction: column; gap: 8px; }
+    .side.left { align-items: flex-end; }
+    .side.right { align-items: flex-start; }
+
+    .node { position: relative; border: 2.5px solid var(--ink); border-radius: var(--radius); cursor: pointer;
+      user-select: none; transition: background .15s, transform .1s; text-align: center; }
+    .node:hover { transform: translateY(-1px); }
+    .node:focus-visible { outline: 3px solid var(--line); outline-offset: 3px; }
+    .topic { background: var(--topic); font-weight: 700; font-size: 17px; padding: 12px 16px; }
+    .topic small { display: block; font-weight: 400; font-size: 13px; color: #333; margin-top: 2px; }
+    .sub { background: var(--sub); font-size: 14.5px; padding: 7px 14px; min-width: 170px; max-width: 260px; border-width: 2px; }
+    .node.done { background: var(--done); text-decoration: line-through; text-decoration-thickness: 1.5px; color: #444; }
+    .node.done::after { content: "✓"; position: absolute; right: -9px; top: -9px; width: 20px; height: 20px; border-radius: 50%;
+      background: #16a34a; color: #fff; font-size: 12px; line-height: 20px; text-align: center; text-decoration: none; }
+
+    .side-label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 4px 2px 0; }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 20px 40px; }
+
+    /* ---------- narrow screens: stack ---------- */
+    @media (max-width: 760px) {
+      svg.wires { display: none; }
+      .map { padding-left: 34px; }
+      .map::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: 3px; background: var(--line); }
+      .endpoint { justify-content: flex-start; }
+      .step { grid-template-columns: 1fr; row-gap: 8px; margin-bottom: 36px; }
+      .step .topic { order: -1; }
+      .side, .side.left, .side.right { align-items: stretch; padding-left: 18px; border-left: 2px dashed var(--line); }
+      .sub { max-width: none; text-align: left; }
+    }
+    @media print {
+      .toolbar, .back { display: none; }
+      .step { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="index.html">← CCE 5001 · DevOps for Cloud</a>
+    <h1>DevOps Roadmap</h1>
+    <p class="lede">The path this course takes, from version control to running and watching software in the cloud. Click any box to mark it done; your progress stays in this browser.</p>
+    <div class="toolbar">
+      <div class="progress"><div class="bar"><span id="bar"></span></div><span id="count">0 of 0 done</span></div>
+      <div class="legend"><span><i style="background:var(--topic)"></i>Topic</span><span><i style="background:var(--sub)"></i>Subtopic</span><span><i style="background:var(--done)"></i>Done</span></div>
+      <button class="reset" id="reset" type="button">Reset progress</button>
+    </div>
+  </header>
+
+  <main class="map" id="map">
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+    <div class="endpoint start"><span>Start</span></div>
+    <!-- steps are rendered from ROADMAP below -->
+    <div id="steps"></div>
+    <div class="endpoint end"><span>Finish</span></div>
+  </main>
+
+  <footer>CCE 5001 · DevOps for Cloud</footer>
+
+  <script>
+    // One entry per topic, in order. `left` and `right` are the subtopic boxes on each side.
+    const ROADMAP = [
+      { title: "Git & GitHub" },
+      { title: "Best practices of software construction",
+        left:  ["Static analysis", "Linting"],
+        right: ["Unit tests", "Integration tests"] },
+      { title: "Deploying software",
+        left:  ["Challenges"],
+        right: ["Intro to Docker"] },
+      { title: "Dockerising",
+        left:  ["Containers"],
+        right: ["Pitfalls of using only containers"] },
+      { title: "Docker Compose",
+        left:  ["Managing builds"],
+        right: ["Creating services from containers, all in one place"] },
+      { title: "Docker Compose limitations",
+        right: ["Kubernetes introduction"] },
+      { title: "Kubernetes in depth",
+        left:  ["Pods", "Services", "Network"],
+        right: ["Volumes", "Gateway API", "Helm chart"] },
+      { title: "AWS cloud basics",
+        right: ["Infra as code", "Terraform"] },
+      { title: "GitHub Actions",
+        left:  ["Pipelines to drive automation"],
+        right: ["Deployment / delivery"] },
+      { title: "Observability",
+        left:  ["Logging", "Prometheus"],
+        right: ["Alertmanager", "Grafana"] },
+    ];
+
+    const KEY = "cce5001-roadmap-done";
+    const done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+    const stepsEl = document.getElementById("steps");
+
+    function makeNode(cls, id, html) {
+      const el = document.createElement("div");
+      el.className = "node " + cls;
+      el.dataset.id = id;
+      el.tabIndex = 0;
+      el.setAttribute("role", "checkbox");
+      el.innerHTML = html;
+      return el;
+    }
+    function makeSide(side, items, label, stepId) {
+      const col = document.createElement("div");
+      col.className = "side " + side;
+      if (label) { const l = document.createElement("div"); l.className = "side-label"; l.textContent = label; col.append(l); }
+      items.forEach((t, j) => col.append(makeNode("sub", `${stepId}-${side[0]}${j}`, t)));
+      return col;
+    }
+
+    ROADMAP.forEach((s, i) => {
+      const id = "s" + (i + 1);
+      const row = document.createElement("section");
+      row.className = "step";
+      row.setAttribute("aria-label", s.title);
+      const topic = makeNode("topic", id,
+        s.title);
+      row.append(makeSide("left", s.left || [], null, id), topic, makeSide("right", s.right || [], null, id));
+      stepsEl.append(row);
+    });
+
+    const nodes = [...document.querySelectorAll(".node")];
+    function refresh() {
+      nodes.forEach(n => { const on = done.has(n.dataset.id); n.classList.toggle("done", on); n.setAttribute("aria-checked", on); });
+      const n = nodes.filter(n => done.has(n.dataset.id)).length;
+      document.getElementById("count").textContent = `${n} of ${nodes.length} done`;
+      document.getElementById("bar").style.width = (100 * n / nodes.length) + "%";
+      localStorage.setItem(KEY, JSON.stringify([...done]));
+    }
+    function toggle(n) { const id = n.dataset.id; done.has(id) ? done.delete(id) : done.add(id); refresh(); }
+    nodes.forEach(n => {
+      n.addEventListener("click", () => toggle(n));
+      n.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(n); } });
+    });
+    document.getElementById("reset").addEventListener("click", () => { done.clear(); refresh(); });
+    refresh();
+
+    // ---- connectors: solid spine between topics, dotted branches to subtopics ----
+    const map = document.getElementById("map"), svg = document.getElementById("wires");
+    function box(el) {
+      const m = map.getBoundingClientRect(), r = el.getBoundingClientRect();
+      return { l: r.left - m.left, r: r.right - m.left, t: r.top - m.top, b: r.bottom - m.top,
+               cx: (r.left + r.right) / 2 - m.left, cy: (r.top + r.bottom) / 2 - m.top };
+    }
+    function draw() {
+      if (getComputedStyle(svg).display === "none") return;
+      const parts = [];
+      const anchors = [document.querySelector(".endpoint.start span"), ...document.querySelectorAll(".topic"),
+                       document.querySelector(".endpoint.end span")].map(box);
+      for (let i = 0; i < anchors.length - 1; i++) {
+        const a = anchors[i], b = anchors[i + 1];
+        parts.push(`<path class="spine" d="M${a.cx},${a.b} L${b.cx},${b.t}"/>`);
+      }
+      document.querySelectorAll(".step").forEach(row => {
+        const t = box(row.querySelector(".topic"));
+        row.querySelectorAll(".side.left .sub").forEach(el => {
+          const s = box(el), mx = (s.r + t.l) / 2;
+          parts.push(`<path class="branch" d="M${t.l},${t.cy} C${mx},${t.cy} ${mx},${s.cy} ${s.r},${s.cy}"/>`);
+        });
+        row.querySelectorAll(".side.right .sub").forEach(el => {
+          const s = box(el), mx = (t.r + s.l) / 2;
+          parts.push(`<path class="branch" d="M${t.r},${t.cy} C${mx},${t.cy} ${mx},${s.cy} ${s.l},${s.cy}"/>`);
+        });
+      });
+      svg.innerHTML = parts.join("");
+    }
+    addEventListener("resize", draw);
+    if (document.fonts) document.fonts.ready.then(draw);
+    draw();
+  </script>
+</body>
+</html>
