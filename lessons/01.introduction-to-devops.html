@@ -24,54 +24,42 @@
 <p class="aside">Think of a railway reservation counter where one clerk writes the ticket, but a second clerk in another room must stamp it, and stamping is done only on Fridays. Each clerk works quickly; the passenger still waits a week. DevOps puts both clerks at the same counter.</p>
 
 <h2>Homework</h2>
+<p class="aside">Both questions test CO1 at Bloom's level 2 (Understand).</p>
 
 <div class="practice-q recall">
-<p class="meta">Practice 1 · 5 marks · 9 minutes</p>
-<p>An ed-tech start-up releases its mobile app once a month. Each release has about 150 changes, needs a full day of manual testing, and is pushed out on a Saturday night. Last month a release broke the login screen and it took two days to find which change caused it. The team needs:</p>
-<ul class="needs">
-<li>releases that are small enough to check quickly</li>
-<li>a way to know within minutes when a change breaks the build</li>
-<li>a release that does not need a Saturday night</li>
-</ul>
+<p class="meta">Practice 1 · CO1 · BL2 · 5 marks · 9 minutes</p>
+<p>An ed-tech start-up releases its mobile app once a month. Each release has about 150 changes, needs a full day of manual testing, and is pushed out on a Saturday night. Last month a release broke the login screen and it took two days to find which change caused it.</p>
 <ol class="asks">
-<li><span class="am">[1]</span>Name the DevOps principle (one of the Three Ways) the team is breaking most, and why.</li>
-<li><span class="am">[1]</span>Explain how continuous integration would help.</li>
-<li><span class="am">[1]</span>Choose continuous delivery or continuous deployment for a mobile app, and justify it.</li>
-<li><span class="am">[1]</span>Name two DORA measures the team should track, and what they would show today.</li>
-<li><span class="am">[1]</span>Describe the first change you would make next week.</li>
+<li><span class="am">[3]</span>Explain which of the Three Ways the team is breaking most, and describe how continuous integration would help the team find a breaking change within minutes.</li>
+<li><span class="am">[2]</span>Compare continuous delivery and continuous deployment, and explain which one suits a mobile app.</li>
 </ol>
 <textarea aria-label="Answer to practice question 1" placeholder="Write your answer…"></textarea>
 <details><summary>Model answer and marking</summary>
 <ul>
-<li><b>Principle:</b> Flow. Work moves in large monthly batches with long waits, so problems pile up.</li>
-<li><b>CI:</b> everyone merges at least daily and every push is built and tested, so a breaking change is found within minutes and is small enough to trace.</li>
-<li><b>Delivery or deployment:</b> continuous delivery, because app-store releases need a person to submit them; every build is still ready to release.</li>
-<li><b>Measures:</b> deployment frequency (monthly today) and failed deployment recovery time (two days today). Change fail rate is also acceptable.</li>
-<li><b>First change:</b> automate the most common manual tests and run them on every push.</li>
+<li><b>Three Ways and CI:</b> the team breaks Flow: work moves in large monthly batches with long waits, so 150 changes pile up and any of them could be the cause. With continuous integration, everyone merges to the main branch at least daily and every push is built and tested automatically. A breaking change is then found within minutes, and it is small enough to trace.</li>
+<li><b>Delivery or deployment:</b> in continuous delivery every version is ready to release and a person decides when it goes live; in continuous deployment every version that passes the tests goes live automatically. Continuous delivery suits a mobile app, because a person must submit each release to the app store.</li>
 </ul>
-<p class="marking"><b>Marking (5):</b> principle with reason 1; CI explained 1; delivery or deployment with justification 1; two measures with current values 1; a specific first step 1.</p>
+<p class="marking"><b>Marking (5):</b> (i) Flow named with a reason 1, CI explained 1, link to finding the change quickly 1; (ii) the difference stated 1, a justified choice 1.</p>
 </details></div>
 
 <div class="practice-q recall">
-<p class="meta">Practice 2 · 5 marks · 9 minutes</p>
+<p class="meta">Practice 2 · CO1 · BL2 · 5 marks · 9 minutes</p>
 <p>A college IT cell says, “We have DevOps now: we hired a DevOps engineer and installed Jenkins.” Developers still hand a ZIP file to the IT cell for every release, and the IT cell deploys it when it has time.</p>
 <ol class="asks">
-<li><span class="am">[2]</span>Explain why this is not DevOps, using CALMS.</li>
-<li><span class="am">[2]</span>Suggest two changes that would make it DevOps.</li>
-<li><span class="am">[1]</span>Name one measure that would show whether the changes worked.</li>
+<li><span class="am">[2]</span>Explain, using CALMS, why this is not DevOps.</li>
+<li><span class="am">[3]</span>Describe two changes that would make it DevOps, and explain how a DORA measure would show whether the changes worked.</li>
 </ol>
 <textarea aria-label="Answer to practice question 2" placeholder="Write your answer…"></textarea>
 <details><summary>Model answer and marking</summary>
 <ul>
-<li><b>Why not:</b> Culture is unchanged, since developers and the IT cell still have separate goals and a hand-off. Automation stops at the build, because deployment is manual. There is no Measurement of how long a release takes.</li>
-<li><b>Changes:</b> developers and the IT cell share responsibility for deploying and watching the app; the pipeline deploys automatically after tests and approval.</li>
-<li><b>Measure:</b> change lead time, from commit to production.</li>
+<li><b>Why not:</b> Culture is unchanged, since developers and the IT cell still have separate goals and a hand-off. Automation stops at the build, because deployment is manual. There is also no Measurement of how long a release takes.</li>
+<li><b>Changes and measure:</b> developers and the IT cell share responsibility for deploying and watching the app; the pipeline deploys automatically after tests and approval. Change lead time, from commit to production, should fall from days to hours if the changes work.</li>
 </ul>
-<p class="marking"><b>Marking (5):</b> two CALMS gaps explained 2; two concrete changes 2; one relevant measure 1.</p>
+<p class="marking"><b>Marking (5):</b> (i) two CALMS gaps explained 2; (ii) two concrete changes 2, a relevant measure with what it would show 1.</p>
 </details></div>
 
 <h2>Check yourself</h2>
-<p class="aside">Pick an answer, then read the explanation.</p>
+<p class="aside">CO1 · BL2. Pick an answer, then read the explanation.</p>
 
 <div class="quiz" data-answer="1" data-explain="Large batches hide the cause. Small, frequent releases make it easy to find and undo.">
 <p class="q">1. A team releases once a month with about 200 changes per release. One release breaks payments. What makes it hard to fix?</p>
@@ -102,7 +90,7 @@
 <div class="fb"></div></div>
 
 <div class="quiz recall">
-<p class="q">5. Exit question: list every step from commit to user in a project you know, with the work and the wait for each. Which wait would you remove first, and how?</p>
+<p class="q">5. Exit question (CO1 · BL2): describe the steps from commit to user in a project you know, with the work and the wait for each. Explain which wait you would remove first, and how.</p>
 <textarea aria-label="Answer to the exit question" placeholder="Your answer, from memory…"></textarea>
 <details><summary>Compare with a model answer</summary>
 <p>A good answer names a specific wait, for example “2 days for manual testing”, and a practice that removes it, for example “automated tests on every push”.</p>

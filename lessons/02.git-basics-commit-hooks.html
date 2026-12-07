@@ -1,0 +1,332 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 02 · Git basics, commit messages and commit hooks</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="kicker"><a href="../index.html">Course home</a> · CCE 5001 · Lesson 02 · Hands-on</div>
+<h1>Git basics, commit messages and commit hooks</h1>
+<p class="lede">Make clean commits, check every commit message automatically, and share the checks with your team</p>
+
+<div class="box"><b>How to use this page.</b> Work through blocks 1 to 5 in order, typing every command yourself. Each block ends with a checkpoint: do not move on until yours matches. The whole exercise takes about 35 minutes and needs only Git, a terminal and VS Code. The homework and quiz at the end are for after class.</div>
+
+<h2>The plan</h2>
+<table class="schedule">
+<tr><th>Time</th><th>Block</th></tr>
+<tr><td>0:00–0:03</td><td><a href="#b0">Before you start</a></td></tr>
+<tr><td>0:03–0:12</td><td><a href="#b1">1. Basic commands on a small repository</a></td></tr>
+<tr><td>0:12–0:17</td><td><a href="#b2">2. Commit messages people can read</a></td></tr>
+<tr><td>0:17–0:27</td><td><a href="#b3">3. Your own hooks: pre-commit and commit-msg</a></td></tr>
+<tr><td>0:27–0:33</td><td><a href="#b4">4. Hooks the whole team shares</a></td></tr>
+<tr><td>0:33–0:36</td><td><a href="#b5">5. Check your work</a></td></tr>
+</table>
+
+<h2>Why this matters</h2>
+<p>In lesson 01 we saw that small changes move quickly and are easy to undo. In Git, a small change is a commit. A history of small commits with clear messages lets you find the commit that broke something, and undo only that one. Tools can also read the messages: a message that starts with <code>fix:</code> or <code>feat:</code> can decide the next version number and fill the release notes. A <b>hook</b> checks each commit on your own machine, within a second, before the commit exists. That is the fastest feedback in the whole delivery cycle.</p>
+
+<h2 id="b0"><span class="lab-time">0:00–0:03</span> Before you start</h2>
+<p>Open a terminal and check Git. Then tell Git who you are: every commit records this name and email.</p>
+<pre><code>git --version        # 2.30 or newer
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main</code></pre>
+<p><b>Use VS Code as Git's editor.</b> When you run <code>git commit</code> without <code>-m</code>, Git opens an editor for the message. Without this setting it opens Vim or Nano, which many people find hard to exit.</p>
+<pre><code>code --version                                 # checks that the code command works
+git config --global core.editor "code --wait"</code></pre>
+<p><code>--wait</code> makes Git wait until you close the message tab. Write the message, save it (<kbd>Ctrl</kbd>+<kbd>S</kbd>), then close the tab, and the commit goes ahead. If you close the tab with an empty message, Git cancels the commit.</p>
+<div class="trap"><b>“code: command not found”?</b> On macOS, open VS Code, press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> and run <b>Shell Command: Install 'code' command in PATH</b>. On Windows, reinstall VS Code with <b>Add to PATH</b> ticked. Then open a new terminal.</div>
+<div class="box"><b>On Windows.</b> Type every command on this page in <b>Git Bash</b>, which comes with Git for Windows. Commands such as <code>printf</code>, <code>ls -l</code> and <code>chmod</code> do not exist in cmd, and in PowerShell <code>echo … &gt; .gitignore</code> can write the file in an encoding Git cannot read. Two steps also behave differently, and block 3 points them out.</div>
+
+<h2 id="b1"><span class="lab-time">0:03–0:12</span> 1. Basic commands on a small repository</h2>
+<p>Create a folder and make it a Git repository. <code>git init</code> creates a hidden <code>.git</code> folder, which holds the whole history.</p>
+<pre><code>mkdir git-hooks-practice &amp;&amp; cd git-hooks-practice
+git init
+git status</code></pre>
+<p>In an editor, create a file named <code>greet.py</code>:</p>
+<pre><code>def greet(name):
+    return f"Hello, {name}"
+
+print(greet("CCE 5001"))</code></pre>
+<p>Watch the file move from <b>untracked</b> to <b>staged</b> to <b>committed</b>:</p>
+<pre><code>git status --short        # ?? greet.py    (untracked: Git does not know it yet)
+git add greet.py
+git status --short        # A  greet.py    (staged: it goes into the next commit)
+git commit -m "add greeting script"</code></pre>
+<p>Now change <code>Hello</code> to <code>Namaste</code> in <code>greet.py</code> and save. Compare what changed before and after staging:</p>
+<pre><code>git diff                  # shows -Hello and +Namaste: the change is not staged yet
+git add greet.py
+git diff                  # shows nothing: there are no unstaged changes left
+git diff --staged         # shows the change again: it is staged
+git commit -m "update greeting"
+git log --oneline</code></pre>
+<p>Next, make two mistakes and undo them. One is a debug line you do not want, the other is a file with a secret in it.</p>
+<pre><code>echo "API_KEY=abc123" &gt; .env
+echo "print('debug')" &gt;&gt; greet.py
+git status --short        #  M greet.py    ?? .env
+git restore greet.py      # throws away the unstaged edit to greet.py
+printf '.env\n__pycache__/\n' &gt; .gitignore
+git status --short        # ?? .gitignore   (.env is no longer listed)
+git add .gitignore
+git commit -m "ignore env file"
+git show --stat HEAD      # the last commit: who, when, which files</code></pre>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>git status</code></td><td>Shows untracked, changed and staged files</td></tr>
+<tr><td><code>git add &lt;file&gt;</code></td><td>Stages a file for the next commit</td></tr>
+<tr><td><code>git restore &lt;file&gt;</code></td><td>Throws away unstaged changes to a file (cannot be undone)</td></tr>
+<tr><td><code>git restore --staged &lt;file&gt;</code></td><td>Unstages a file but keeps your edits</td></tr>
+<tr><td><code>git diff</code> / <code>git diff --staged</code></td><td>Shows unstaged changes / staged changes</td></tr>
+<tr><td><code>git commit -m "…"</code></td><td>Records the staged changes with a message</td></tr>
+<tr><td><code>git log --oneline</code> / <code>git show</code></td><td>Lists commits / shows one commit in detail</td></tr>
+</table>
+<div class="checkpoint"><b>Checkpoint:</b> <code>git log --oneline</code> shows 3 commits, and <code>git status</code> says <code>nothing to commit, working tree clean</code>.</div>
+
+
+<h2 id="b2"><span class="lab-time">0:12–0:17</span> 2. Commit messages people can read</h2>
+<p>Read your three messages: <code>add greeting script</code>, <code>update greeting</code>, <code>ignore env file</code>. Six months from now, which of these fixed a bug? Which one adds something users will see? The messages do not say.</p>
+<p><b>Conventional Commits</b> is a short specification for commit messages. The first line has a type, an optional scope in brackets, and a subject:</p>
+<pre><code>type(scope): subject
+
+optional body: why the change was made
+
+optional footer, for example: BREAKING CHANGE: greet() now needs two arguments</code></pre>
+<table>
+<tr><th>Type</th><th>Use it for</th></tr>
+<tr><td><code>feat</code></td><td>A new feature for the user</td></tr>
+<tr><td><code>fix</code></td><td>A bug fix</td></tr>
+<tr><td><code>docs</code></td><td>Documentation only</td></tr>
+<tr><td><code>refactor</code></td><td>A code change that neither fixes a bug nor adds a feature</td></tr>
+<tr><td><code>test</code></td><td>Adding or correcting tests</td></tr>
+<tr><td><code>build</code>, <code>ci</code>, <code>chore</code></td><td>Build files, pipeline files, other upkeep</td></tr>
+</table>
+<p>Our team rules, which your hook will check in block 3: the type is lower case, the subject starts with a lower-case letter, and there is no full stop at the end. Write the subject as an instruction: “add”, not “added”. A <code>!</code> after the type, as in <code>feat!:</code>, marks a change that breaks existing users.</p>
+<p><b>Try it.</b> On paper, rewrite your three messages in this format. Then open the answer.</p>
+<details><summary>One good answer</summary>
+<p><code>feat(greet): add greeting script</code> · <code>feat(greet): greet in Hindi</code> (or <code>fix(greet): …</code> if “Hello” was a bug) · <code>chore: ignore env file</code></p>
+</details>
+<div class="checkpoint"><b>Checkpoint:</b> you can say which type you would use for “the login page crashed on a blank password and you fixed it”. (Answer: <code>fix</code>.)</div>
+
+<h2 id="b3"><span class="lab-time">0:17–0:27</span> 3. Your own hooks: pre-commit and commit-msg</h2>
+<p>A <b>hook</b> is a script that Git runs at a fixed point, such as just before a commit. If the script exits with a non-zero code, Git stops the commit. Git keeps sample hooks in every repository:</p>
+<pre><code>ls .git/hooks             # commit-msg.sample, pre-commit.sample, pre-push.sample, …</code></pre>
+<p>You will write two hooks:</p>
+<ul>
+<li><code>pre-commit</code> runs before Git asks for a message. Ours refuses to commit a <code>.env</code> file.</li>
+<li><code>commit-msg</code> runs after you write the message. Git passes the path of the message file as <code>$1</code>. Ours checks the first line against the rules from block 2.</li>
+</ul>
+<p>Create <code>.git/hooks/pre-commit</code>:</p>
+<pre><code>#!/bin/sh
+# Stop the commit if a .env file is staged.
+if git diff --cached --name-only | grep -q '\.env$'; then
+  echo "pre-commit: .env files hold secrets. Unstage it with: git restore --staged .env"
+  exit 1
+fi</code></pre>
+<p>Create <code>.git/hooks/commit-msg</code>. Copy the <code>pattern</code> line exactly:</p>
+<pre><code>#!/bin/sh
+# Check the first line of the commit message.
+# $1 is the path of the file that holds the message.
+pattern='^(feat|fix|docs|style|refactor|test|chore|ci|build|perf|revert)(\([a-z0-9-]+\))?!?: [a-z](.*[^.])?$'
+first_line=$(head -n 1 "$1" | tr -d '\r')    # tr removes Windows line endings
+if ! echo "$first_line" | grep -Eq "$pattern"; then
+  echo "commit-msg: \"$first_line\" does not follow our commit rules."
+  echo "  Format:  type(scope): subject      (the scope is optional)"
+  echo "  Subject: starts with a lower-case letter, no full stop at the end"
+  echo "  Example: feat(greet): accept a list of names"
+  exit 1
+fi</code></pre>
+<p>The pattern is a regular expression. Read it in parts:</p>
+<table>
+<tr><th>Part</th><th>Means</th></tr>
+<tr><td><code>^(feat|fix|…|revert)</code></td><td>The line starts with one of these types</td></tr>
+<tr><td><code>(\([a-z0-9-]+\))?</code></td><td>An optional scope in brackets, such as <code>(greet)</code></td></tr>
+<tr><td><code>!?</code></td><td>An optional <code>!</code> for a breaking change</td></tr>
+<tr><td><code>: [a-z]</code></td><td>A colon, a space, then a lower-case letter</td></tr>
+<tr><td><code>(.*[^.])?$</code></td><td>The rest of the line, which must not end with a full stop</td></tr>
+</table>
+<p><b>Test 1: before making them executable.</b> Add a line and commit with a bad message:</p>
+<pre><code>echo "# test" &gt;&gt; greet.py
+git add greet.py
+git commit -m "wip"</code></pre>
+<p>The commit goes through, and Git prints:</p>
+<pre><code>hint: The '.git/hooks/pre-commit' hook was ignored because it's not set as executable.
+hint: The '.git/hooks/commit-msg' hook was ignored because it's not set as executable.</code></pre>
+<p class="aside"><b>On Windows</b> this test is different. Windows files have no execute permission, so Git for Windows runs any hook that starts with <code>#!</code>. The <code>wip</code> commit is refused straight away. Commit it as <code>git commit --no-verify -m "wip"</code> so your history matches this page, and keep going. <code>chmod +x</code> below changes nothing on Windows, but it does no harm.</p>
+<p>Git runs a hook only if the file has execute permission. Fix that, then test again. Before you run each commit, guess whether the hook accepts it.</p>
+<pre><code>chmod +x .git/hooks/pre-commit .git/hooks/commit-msg
+
+echo "# x" &gt;&gt; greet.py
+git add greet.py
+git commit -m "fixed stuff"                  # refused: no type
+git commit -m "Fix: typo"                    # refused: type in capitals
+git commit -m "feat: Add a list of names."   # refused: capital letter, full stop</code></pre>
+<p>When the hook refuses a commit, it prints why:</p>
+<pre><code>commit-msg: "fixed stuff" does not follow our commit rules.
+  Format:  type(scope): subject      (the scope is optional)
+  Subject: starts with a lower-case letter, no full stop at the end
+  Example: feat(greet): accept a list of names</code></pre>
+<p>Now write a message in the editor, with a body that says why. Run <code>git commit</code> with no <code>-m</code>. VS Code opens a file called <code>COMMIT_EDITMSG</code>. On the first lines, above the lines that start with <code>#</code>, type:</p>
+<pre><code>feat(greet): add a comment line
+
+Marks greet.py so we can test the hooks.</code></pre>
+<p>Save and close the tab. The hook checks the first line, and the commit is accepted. <code>git log -1</code> shows the subject and the body.</p>
+<p>Now test the <code>pre-commit</code> hook:</p>
+<pre><code>git add -f .env                       # -f: add it even though it is ignored
+git commit -m "chore: add config"     # refused by pre-commit
+git restore --staged .env             # unstage it again</code></pre>
+<p><b>Test 2: skip the hooks.</b> Anyone can bypass them with <code>--no-verify</code>. Then fix the message with <code>--amend</code>, which replaces the last commit's message. The hook checks the new message too.</p>
+<pre><code>echo "# y" &gt;&gt; greet.py
+git add greet.py
+git commit --no-verify -m "oops"      # accepted: no hook ran
+git commit --amend -m "test: add marker comments"</code></pre>
+<p>The <code>wip</code> commit from test 1 stays in your history. Rewriting older commits comes in lesson 03.</p>
+<div class="checkpoint"><b>Checkpoint:</b> <code>git commit -m "fixed stuff"</code> is refused with the <code>commit-msg:</code> message, and <code>git log --oneline</code> shows <code>test: add marker comments</code> at the top.</div>
+
+<h2 id="b4"><span class="lab-time">0:27–0:33</span> 4. Hooks the whole team shares</h2>
+<p>Ask Git which files it tracks:</p>
+<pre><code>git ls-files              # .gitignore  greet.py</code></pre>
+<p>Your hooks are not there. Git never commits anything inside <code>.git/</code>, so a teammate who clones this repository gets no hooks at all. The fix: keep the hooks in a normal folder that is committed, and tell Git to look there.</p>
+<p><b>Step 1: move the hooks into the repository.</b></p>
+<pre><code>mkdir .githooks
+mv .git/hooks/pre-commit .git/hooks/commit-msg .githooks/
+git config core.hooksPath .githooks
+git config core.hooksPath             # prints: .githooks</code></pre>
+<p><code>core.hooksPath</code> tells Git to run hooks from <code>.githooks</code> instead of <code>.git/hooks</code>.</p>
+<p><b>Step 2: make the hooks work on every operating system.</b> Your team may use Linux, macOS and Windows. Two things can break a shared hook:</p>
+<pre><code>git add --chmod=+x .githooks/pre-commit .githooks/commit-msg
+echo ".githooks/* text eol=lf" &gt; .gitattributes</code></pre>
+<ul>
+<li><code>--chmod=+x</code> records the execute permission inside Git. A hook committed from Windows is otherwise stored as not executable, and Git on Linux and macOS ignores it.</li>
+<li><code>.gitattributes</code> tells Git to check out the hooks with Linux line endings (LF) on every machine. Git for Windows usually converts files to Windows line endings (CRLF), and a shell script with CRLF fails with errors such as <code>then\r: not found</code>.</li>
+</ul>
+<p><b>Step 3: tell teammates the one command they need.</b> The setting itself lives in <code>.git/config</code>, so it is not committed either. Create <code>README.md</code>:</p>
+<pre><code># git-hooks-practice
+
+After cloning, turn on the shared Git hooks once:
+
+    git config core.hooksPath .githooks</code></pre>
+<p><b>Step 4: commit it.</b> The hooks now run from <code>.githooks</code>, so try a bad message first:</p>
+<pre><code>git add .githooks .gitattributes README.md
+git status --short        # A .gitattributes  A .githooks/commit-msg  A .githooks/pre-commit  A README.md
+git commit -m "Added shared hooks"                   # refused
+git commit -m "build: share git hooks with the team" # accepted</code></pre>
+<p><b>Step 5: act as a teammate.</b> Clone your repository into a new folder. First commit without the setting, then with it:</p>
+<pre><code>cd ..
+git clone git-hooks-practice teammate
+cd teammate
+ls -l .githooks                       # both hooks arrived, still executable (-rwxr-xr-x)
+echo "x" &gt;&gt; greet.py
+git commit -am "bad one"              # accepted: the hooks are not turned on yet
+git config core.hooksPath .githooks   # the command from README.md
+echo "x" &gt;&gt; greet.py
+git commit -am "bad two"              # refused by commit-msg
+cd ../git-hooks-practice</code></pre>
+<p class="aside">Bigger projects use a tool to run that setup step for them. JavaScript projects often use <b>husky</b> with <b>commitlint</b>, which run when you install the project's packages with npm. Python projects often use the <b>pre-commit</b> framework. Each one does what you did by hand: keeps the hooks in the repository and points Git at them.</p>
+<div class="checkpoint"><b>Checkpoint:</b> in the <code>teammate</code> folder, <code>bad one</code> went through and <code>bad two</code> was refused.</div>
+
+<h2 id="b5"><span class="lab-time">0:33–0:36</span> 5. Check your work</h2>
+<p>Back in <code>git-hooks-practice</code>, run these and compare with the comments:</p>
+<pre><code>git log --oneline           # 7 commits, newest first
+git ls-files                # 6 files, including .gitattributes and the 2 hooks
+git ls-files -s .githooks   # both lines start with 100755: Git stores them as executable
+git config core.hooksPath   # .githooks</code></pre>
+<p>Your log should look like this (the hashes will be different):</p>
+<pre><code>4c1e9a2 build: share git hooks with the team
+3642e92 test: add marker comments
+42ddaf0 feat(greet): add a comment line
+7883039 wip
+d2b7d96 ignore env file
+b78b80a update greeting
+103bebe add greeting script</code></pre>
+<div class="trap"><b>Hooks are a first check, not a guarantee.</b> The teammate test showed the gap: hooks run only where someone has turned them on, and <code>git commit --no-verify</code> skips them. In lesson 06 you will check every commit message again in GitHub Actions, on every push, where no one can skip it.</div>
+<div class="checkpoint"><b>Done.</b> Keep the <code>git-hooks-practice</code> folder: lesson 03 continues with branches and pull requests.</div>
+
+<h2>Key ideas</h2>
+<p><b>Three places for a change.</b> A file is changed in the working folder, staged with <code>git add</code>, and recorded with <code>git commit</code>. <code>git diff</code> compares the working folder with the stage; <code>git diff --staged</code> compares the stage with the last commit.</p>
+<p><b>Ignore secrets before you commit them.</b> <code>.gitignore</code> keeps files such as <code>.env</code> out of <code>git status</code> and <code>git add .</code>. Once a secret is in a commit, it stays in the history even if you delete the file later.</p>
+<p><b>Conventional Commits</b> gives every message a type (<code>feat</code>, <code>fix</code>, <code>docs</code>, …), an optional scope and a short subject. People can scan the history, and tools can read it.</p>
+<p><b>Hooks</b> are executable scripts in the hooks folder. A non-zero exit code stops the commit. <code>pre-commit</code> checks what is staged; <code>commit-msg</code> checks the message.</p>
+<p><b>Sharing hooks.</b> Nothing in <code>.git/</code> is committed, neither <code>.git/hooks</code> nor the <code>core.hooksPath</code> setting. Commit the hooks in a folder such as <code>.githooks</code>, mark them executable with <code>git add --chmod=+x</code>, force Linux line endings with <code>.gitattributes</code>, and have every clone run <code>git config core.hooksPath .githooks</code> once.</p>
+<p class="aside">A hook is like the security check at a railway station entrance: it catches most problems early and quickly, but someone can still walk in through another gate. The ticket checker on the train, whom no one can avoid, is the CI check you will add in lesson 06.</p>
+
+<h2>Homework</h2>
+<p class="aside">Both questions test CO1 at Bloom's level 2 (Understand).</p>
+
+<div class="practice-q recall">
+<p class="meta">Practice 1 · CO1 · BL2 · 5 marks · 9 minutes</p>
+<p>The college placement portal team has a history full of messages like “changes”, “final fix” and “final fix 2”. Last week a release broke resume upload, and nobody could tell from the log which commit to undo. The next three changes are: a fix for a crash when a resume is larger than 5 MB, a new filter for company location, and an updated README.</p>
+<ol class="asks">
+<li><span class="am">[3]</span>Explain how the Conventional Commits format would help the team find the commit that broke resume upload. Illustrate your answer by classifying the next three changes by type and writing a message for each.</li>
+<li><span class="am">[2]</span>Explain why a <code>commit-msg</code> hook alone cannot make sure that every commit in the repository follows the format.</li>
+</ol>
+<textarea aria-label="Answer to practice question 1" placeholder="Write your answer…"></textarea>
+<details><summary>Model answer and marking</summary>
+<ul>
+<li><b>How it helps:</b> every message states the kind of change and the part of the code, so the team can scan the log for <code>fix(upload)</code> or <code>feat(upload)</code> commits and look only at those. Messages: <code>fix(upload): handle resumes larger than 5 MB</code>; <code>feat(search): add a company location filter</code>; <code>docs: update README</code>.</li>
+<li><b>Why a hook is not enough:</b> a hook runs only on a machine where someone has turned it on with <code>core.hooksPath</code>, and <code>git commit --no-verify</code> skips it. A check in CI, which runs on every push, is needed as well.</li>
+</ul>
+<p class="marking"><b>Marking (5):</b> (i) explanation of how types and scopes narrow the search 1, three correctly typed messages 2 (one mark lost for any wrong type or capitalised subject); (ii) the hook is not turned on everywhere 1, <code>--no-verify</code> skips it 1.</p>
+</details></div>
+
+<div class="practice-q recall">
+<p class="meta">Practice 2 · CO1 · BL2 · 5 marks · 9 minutes</p>
+<p>Your teammate says: “I wrote a <code>commit-msg</code> hook in <code>.git/hooks</code> and tested it on my laptop. It never ran on my lab partner's machine, and today it stopped running on my laptop too.”</p>
+<ol class="asks">
+<li><span class="am">[2]</span>Distinguish between keeping hooks in <code>.git/hooks</code> and keeping them in a committed <code>.githooks</code> folder, and explain why the lab partner never had the hook.</li>
+<li><span class="am">[3]</span>Explain two possible reasons the hook stopped running on the laptop, and describe how the teammate can confirm each one.</li>
+</ol>
+<textarea aria-label="Answer to practice question 2" placeholder="Write your answer…"></textarea>
+<details><summary>Model answer and marking</summary>
+<ul>
+<li><b>The two places:</b> <code>.git/hooks</code> is inside <code>.git/</code>, which is never committed or cloned, so the hook stayed on one laptop. A <code>.githooks</code> folder is committed like any other file, and each clone turns it on once with <code>git config core.hooksPath .githooks</code>.</li>
+<li><b>Reasons and checks:</b> the file lost its execute permission (confirm with <code>ls -l .git/hooks/commit-msg</code> and look for <code>x</code>); <code>core.hooksPath</code> now points to another folder, so <code>.git/hooks</code> is ignored (confirm with <code>git config core.hooksPath</code>). Also accepted: the file was renamed, for example to <code>commit-msg.sample</code>; commits were made with <code>--no-verify</code>.</li>
+</ul>
+<p class="marking"><b>Marking (5):</b> (i) difference between the two places 1, reason the partner has no hook 1; (ii) two valid reasons 2, a matching check for at least one 1.</p>
+</details></div>
+
+<h2>Check yourself</h2>
+<p class="aside">CO1 · BL2. Pick an answer, then read the explanation.</p>
+
+<div class="quiz" data-answer="2" data-explain="git diff shows only unstaged changes. Your changes are already staged, so use git diff --staged.">
+<p class="q">1. <code>git diff</code> shows nothing, but <code>git commit</code> still records a change. Why?</p>
+<button>The working tree is corrupt</button>
+<button>git diff only works after the first commit</button>
+<button>The change is staged, and git diff shows only unstaged changes</button>
+<div class="fb"></div></div>
+
+<div class="quiz" data-answer="1" data-explain="Lower-case type, optional scope, subject starting in lower case, no full stop. The first has a capital type and subject and a full stop; the third has no type.">
+<p class="q">2. Which message does the <code>commit-msg</code> hook from block 3 accept?</p>
+<button>Fix: Reject large files.</button>
+<button>fix(upload): reject files above 5 MB</button>
+<button>fixed the upload bug</button>
+<div class="fb"></div></div>
+
+<div class="quiz" data-answer="0" data-explain="Git runs a hook only if the file is executable. It prints a hint and goes ahead with the commit.">
+<p class="q">3. You wrote <code>.git/hooks/pre-commit</code>, but the commit goes through and Git prints a hint. What is the most likely cause?</p>
+<button>The file is not executable</button>
+<button>Hooks work only after git push</button>
+<button>The hook must be written in Python</button>
+<div class="fb"></div></div>
+
+<div class="quiz" data-answer="2" data-explain="The hook files arrive with the clone, but core.hooksPath is stored in .git/config, which is not cloned. Each clone must set it once.">
+<p class="q">4. A teammate clones the repository and <code>.githooks/commit-msg</code> is there, but bad messages still go through. Why?</p>
+<button>Cloning removes the execute permission</button>
+<button>Hooks never run in a cloned repository</button>
+<button>They have not run git config core.hooksPath .githooks</button>
+<div class="fb"></div></div>
+
+<div class="quiz recall">
+<p class="q">5. Exit question (CO1 · BL2): explain the difference between the two hooks you wrote today, including when Git runs each one, and describe how a hook stops a commit.</p>
+<textarea aria-label="Answer to the exit question" placeholder="Your answer, from memory…"></textarea>
+<details><summary>Compare with a model answer</summary>
+<p><code>pre-commit</code> runs before Git asks for the message and can check the staged files. <code>commit-msg</code> runs after the message is written and gets the message file as <code>$1</code>. A hook stops the commit by exiting with a non-zero code.</p>
+</details>
+</div>
+
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository">Pro Git, “Git Basics: Recording Changes to the Repository”</a><br><span class="why">status, add, diff, commit, restore and .gitignore, with diagrams.</span></li>
+<li><a href="https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks">Pro Git, “Customizing Git: Git Hooks”</a><br><span class="why">Which hooks exist and when each one runs.</span></li>
+<li><a href="https://git-scm.com/docs/githooks">Git documentation, “githooks”</a><br><span class="why">The reference for every hook and for core.hooksPath.</span></li>
+<li><a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits 1.0.0</a><br><span class="why">The full specification, with examples.</span></li>
+<li><a href="https://commitlint.js.org/guides/getting-started.html">commitlint, “Getting started”</a><br><span class="why">The tool that checks the same rules in lesson 06. Optional reading.</span></li>
+</ul>
+<p class="checked">Links checked on 7 December 2026.</p>
+
+<nav class="course"><a href="01.introduction-to-devops.html">← Lesson 01</a><a href="../index.html">Course home →</a></nav>
+</main><script src="../assets/quiz.js"></script></body></html>
