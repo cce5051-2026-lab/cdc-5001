@@ -96,10 +96,13 @@ optional footer, for example: BREAKING CHANGE: greet() now needs two arguments</
 <tr><td><code>build</code>, <code>ci</code>, <code>chore</code></td><td>Build files, pipeline files, other upkeep</td></tr>
 </table>
 <p>Our team rules, which your hook will check in block 3: the type is lower case, the subject starts with a lower-case letter, and there is no full stop at the end. Write the subject as an instruction: “add”, not “added”. A <code>!</code> after the type, as in <code>feat!:</code>, marks a change that breaks existing users.</p>
-<p><b>Try it.</b> On paper, rewrite your three messages in this format. Then open the answer.</p>
+<div class="recall">
+<p><b>Try it.</b> Rewrite your three messages in this format in the box below. Then open the answer.</p>
+<textarea aria-label="Your three rewritten commit messages" placeholder="type(scope): subject"></textarea>
 <details><summary>One good answer</summary>
 <p><code>feat(greet): add greeting script</code> · <code>feat(greet): greet in Hindi</code> (or <code>fix(greet): …</code> if “Hello” was a bug) · <code>chore: ignore env file</code></p>
 </details>
+</div>
 <div class="checkpoint"><b>Checkpoint:</b> you can say which type you would use for “the login page crashed on a blank password and you fixed it”. (Answer: <code>fix</code>.)</div>
 
 <h2 id="b3"><span class="lab-time">0:17–0:27</span> 3. Your own hooks: pre-commit and commit-msg</h2>
