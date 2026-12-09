@@ -30,6 +30,11 @@ git config --global init.defaultBranch main</code></pre>
 <pre><code>code --version                                 # checks that the code command works
 git config --global core.editor "code --wait"</code></pre>
 <p><code>--wait</code> makes Git wait until you close the message tab. Write the message, save it (<kbd>Ctrl</kbd>+<kbd>S</kbd>), then close the tab, and the commit goes ahead. If you close the tab with an empty message, Git cancels the commit.</p>
+<p><b>Use VS Code as Git's merge tool.</b> In lesson 03 two branches will change the same line, and you must choose what to keep. <code>git mergetool</code> opens a tool for that. Set it to VS Code's merge editor now, so it is ready:</p>
+<pre><code>git config --global merge.tool vscode
+git config --global mergetool.vscode.cmd 'code --wait --merge "$REMOTE" "$LOCAL" "$BASE" "$MERGED"'
+git config --global mergetool.keepBackup false</code></pre>
+<p>Type the second line with single quotes exactly as shown: Git fills in the four <code>$</code> names when it runs the tool. <code>keepBackup false</code> stops Git leaving <code>.orig</code> copies of your files behind. Check with <code>git config --global --get merge.tool</code>, which prints <code>vscode</code>.</p>
 <div class="trap"><b>“code: command not found”?</b> On macOS, open VS Code, press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> and run <b>Shell Command: Install 'code' command in PATH</b>. On Windows, reinstall VS Code with <b>Add to PATH</b> ticked. Then open a new terminal.</div>
 <div class="box"><b>On Windows.</b> Type every command on this page in <b>Git Bash</b>, which comes with Git for Windows. Commands such as <code>printf</code>, <code>ls -l</code> and <code>chmod</code> do not exist in cmd, and in PowerShell <code>echo … &gt; .gitignore</code> can write the file in an encoding Git cannot read. Two steps also behave differently, and block 3 points them out.</div>
 
@@ -48,8 +53,8 @@ print(greet("CCE 5001"))</code></pre>
 git add greet.py
 git status --short        # A  greet.py    (staged: it goes into the next commit)
 git commit -m "add greeting script"</code></pre>
-<p>Now change <code>Hello</code> to <code>Namaste</code> in <code>greet.py</code> and save. Compare what changed before and after staging:</p>
-<pre><code>git diff                  # shows -Hello and +Namaste: the change is not staged yet
+<p>Now change <code>Hello</code> to <code>Hi</code> in <code>greet.py</code> and save. Compare what changed before and after staging:</p>
+<pre><code>git diff                  # shows -Hello and +Hi: the change is not staged yet
 git add greet.py
 git diff                  # shows nothing: there are no unstaged changes left
 git diff --staged         # shows the change again: it is staged
@@ -100,7 +105,7 @@ optional footer, for example: BREAKING CHANGE: greet() now needs two arguments</
 <p><b>Try it.</b> Rewrite your three messages in this format in the box below. Then open the answer.</p>
 <textarea aria-label="Your three rewritten commit messages" placeholder="type(scope): subject"></textarea>
 <details><summary>One good answer</summary>
-<p><code>feat(greet): add greeting script</code> · <code>feat(greet): greet in Hindi</code> (or <code>fix(greet): …</code> if “Hello” was a bug) · <code>chore: ignore env file</code></p>
+<p><code>feat(greet): add greeting script</code> · <code>feat(greet): use a shorter greeting</code> (or <code>fix(greet): …</code> if “Hello” was a bug) · <code>chore: ignore env file</code></p>
 </details>
 </div>
 <div class="checkpoint"><b>Checkpoint:</b> you can say which type you would use for “the login page crashed on a blank password and you fixed it”. (Answer: <code>fix</code>.)</div>
@@ -177,7 +182,7 @@ git restore --staged .env             # unstage it again</code></pre>
 git add greet.py
 git commit --no-verify -m "oops"      # accepted: no hook ran
 git commit --amend -m "test: add marker comments"</code></pre>
-<p>The <code>wip</code> commit from test 1 stays in your history. Rewriting older commits comes in lesson 03.</p>
+<p>The <code>wip</code> commit from test 1 stays in your history. That is fine for this exercise.</p>
 <div class="checkpoint"><b>Checkpoint:</b> <code>git commit -m "fixed stuff"</code> is refused with the <code>commit-msg:</code> message, and <code>git log --oneline</code> shows <code>test: add marker comments</code> at the top.</div>
 
 <h2 id="b4"><span class="lab-time">0:27–0:33</span> 4. Hooks the whole team shares</h2>
@@ -331,5 +336,5 @@ b78b80a update greeting
 </ul>
 <p class="checked">Links checked on 7 December 2026.</p>
 
-<nav class="course"><a href="01.introduction-to-devops.html">← Previous: Lesson 01 · Introduction to DevOps</a><a href="../index.html">Course home →</a></nav>
+<nav class="course"><a href="01.introduction-to-devops.html">← Previous: Lesson 01 · Introduction to DevOps</a><a href="03.git-branching-pull-requests.html">Next: Lesson 03 · Git branching, merge conflicts and pull requests →</a></nav>
 </main><script src="../assets/quiz.js"></script></body></html>

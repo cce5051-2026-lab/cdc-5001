@@ -98,3 +98,8 @@ ul.refs .why{color:var(--muted);font-size:.92rem}
 .checked{color:var(--muted);font-size:.85rem}
 .card-links{margin:10px 0 26px 6px;font:600 .78rem "JetBrains Mono",monospace}
 .card-links a{color:var(--blue)}
+
+/* Screenshots in lab pages */
+figure{margin:1.2em 0}
+figure img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);border-radius:8px}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.4em}
