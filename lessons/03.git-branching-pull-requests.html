@@ -25,49 +25,10 @@
 <pre><code>cd git-hooks-practice
 git status                  # nothing to commit, working tree clean
 git log --oneline           # 7 commits, newest: build: share git hooks with the team
-git config core.hooksPath   # .githooks</code></pre>
-<div class="box"><b>Lost the lesson 02 folder?</b> Paste this whole block into Git Bash or a macOS or Linux terminal. It rebuilds the repository with the same 7 commits.
-<details><summary>Show the rebuild script</summary>
-<pre><code>mkdir git-hooks-practice &amp;&amp; cd git-hooks-practice &amp;&amp; git init
-printf 'def greet(name):\n    return f"Hello, {name}"\n\nprint(greet("CCE 5001"))\n' &gt; greet.py
-git add greet.py &amp;&amp; git commit -m "add greeting script"
-sed -i.bak 's/Hello/Hi/' greet.py &amp;&amp; rm greet.py.bak &amp;&amp; git commit -am "update greeting"
-printf '.env\n__pycache__/\n' &gt; .gitignore &amp;&amp; git add .gitignore &amp;&amp; git commit -m "ignore env file"
-echo "# test" &gt;&gt; greet.py &amp;&amp; git commit -am "wip"
-echo "# x" &gt;&gt; greet.py &amp;&amp; git commit -am "feat(greet): add a comment line"
-echo "# y" &gt;&gt; greet.py &amp;&amp; git commit -am "test: add marker comments"
-mkdir .githooks
-cat &gt; .githooks/pre-commit &lt;&lt;'EOF'
-#!/bin/sh
-# Stop the commit if a .env file is staged.
-if git diff --cached --name-only | grep -q '\.env$'; then
-  echo "pre-commit: .env files hold secrets. Unstage it with: git restore --staged .env"
-  exit 1
-fi
-EOF
-cat &gt; .githooks/commit-msg &lt;&lt;'EOF'
-#!/bin/sh
-# Check the first line of the commit message.
-# $1 is the path of the file that holds the message.
-pattern='^(feat|fix|docs|style|refactor|test|chore|ci|build|perf|revert)(\([a-z0-9-]+\))?!?: [a-z](.*[^.])?$'
-first_line=$(head -n 1 "$1" | tr -d '\r')    # tr removes Windows line endings
-if ! echo "$first_line" | grep -Eq "$pattern"; then
-  echo "commit-msg: \"$first_line\" does not follow our commit rules."
-  echo "  Format:  type(scope): subject      (the scope is optional)"
-  echo "  Subject: starts with a lower-case letter, no full stop at the end"
-  echo "  Example: feat(greet): accept a list of names"
-  exit 1
-fi
-EOF
-chmod +x .githooks/pre-commit .githooks/commit-msg
-echo ".githooks/* text eol=lf" &gt; .gitattributes
-printf '# git-hooks-practice\n\nAfter cloning, turn on the shared Git hooks once:\n\n    git config core.hooksPath .githooks\n' &gt; README.md
-git add --chmod=+x .githooks/pre-commit .githooks/commit-msg
-git add .gitattributes README.md
-git config core.hooksPath .githooks
-git commit -m "build: share git hooks with the team"
-git log --oneline</code></pre>
-</details></div>
+git config core.hooksPath   # .githooks
+code .                      # opens the folder in VS Code</code></pre>
+<p>Keep VS Code open beside the terminal for the whole lesson. You make every file change in VS Code, and every Git step in the terminal.</p>
+<div class="box"><b>Lost the lesson 02 folder?</b> Work through <a href="02.git-basics-commit-hooks.html#b1">block 1</a>, <a href="02.git-basics-commit-hooks.html#b3">block 3</a> and <a href="02.git-basics-commit-hooks.html#b4">block 4</a> of lesson 02 again, skipping the reading and the teammate step. It takes about 15 minutes and gives you the same 7 commits.</div>
 <div class="box"><b>Sign in to GitHub from the terminal.</b> You push to GitHub in block 4. Set this up now, while the first blocks run locally. GitHub does not accept your account password for <code>git push</code>.
 <ul>
 <li><b>Windows:</b> Git for Windows includes Git Credential Manager. On your first push, a browser window opens and you sign in there. Nothing to do now.</li>
@@ -80,44 +41,170 @@ git log --oneline</code></pre>
 <pre><code>git branch                  # * main</code></pre>
 <p>Create a branch for a new feature and switch to it. <code>-c</code> means “create”:</p>
 <pre><code>git switch -c feature/names</code></pre>
-<p>Replace everything in <code>greet.py</code> with this. It greets three people and drops the marker comments:</p>
+<p>In VS Code, replace everything in <code>greet.py</code> with this, and save. It greets three people and drops the marker comments:</p>
 <pre><code>def greet(name):
     return f"Hello, {name}"
 
 for person in ["Asha", "Ravi", "Meera"]:
     print(greet(person))</code></pre>
-<pre><code>python greet.py             # Hello, Asha … three lines (use python3 if python is not found)
-git commit -am "feat(greet): greet a list of names"
+<pre><code>git commit -am "feat(greet): greet a list of names"
 git log --oneline --graph --all -3</code></pre>
 <pre><code>* 76942dc (HEAD -&gt; feature/names) feat(greet): greet a list of names
 * ba5489c (main) build: share git hooks with the team
 * 9ce7aa9 test: add marker comments</code></pre>
-<p><code>feature/names</code> is one commit ahead of <code>main</code>. Switch back and look at the file:</p>
-<pre><code>git switch main
-cat greet.py                # the old version, with # test, # x, # y</code></pre>
+<p><code>feature/names</code> is one commit ahead of <code>main</code>. Switch back:</p>
+<pre><code>git switch main</code></pre>
+<p>Look at <code>greet.py</code> in VS Code. It changed under your eyes: it is the old version again, with <code># test</code>, <code># x</code> and <code># y</code>. <code>git switch</code> rewrites the files in your folder to match the branch, and VS Code shows the new content.</p>
 <p>Your new code is not lost. It is on the other branch. Bring it into <code>main</code>:</p>
 <pre><code>git merge feature/names</code></pre>
 <pre><code>Updating ba5489c..76942dc
 Fast-forward
  greet.py | 8 +++-----
  1 file changed, 3 insertions(+), 5 deletions(-)</code></pre>
-<p><b>Fast-forward</b> means <code>main</code> had no new commits of its own, so Git only moved the name <code>main</code> forward to the branch's commit. No new commit was made. The branch has done its job, so delete it:</p>
+<p><b>Fast-forward</b> means <code>main</code> had no new commits of its own, so Git only moved the name <code>main</code> forward to the branch's commit. No new commit was made.</p>
+<figure class="diagram">
+<svg viewBox="0 0 680 340" role="img" aria-labelledby="ff-title ff-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="ff-title">Fast-forward merge</title>
+<desc id="ff-desc">Before: three commits in a line; main points to the middle commit ba5489c and feature/names to the newest commit 76942dc. After git merge feature/names: the name main has moved forward to 76942dc. The commits are the same and no new commit is added.</desc>
+<defs>
+<marker id="ff-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6bcb"/></marker>
+</defs>
+<style>
+.ff-h{font:600 16px "Source Serif 4",Georgia,serif;fill:#1f1f1f}
+.ff-hc{font:600 14px "JetBrains Mono",monospace;fill:#1f1f1f}
+.ff-tag{font:600 13px "JetBrains Mono",monospace;fill:#fff}
+.ff-hash{font:12px "JetBrains Mono",monospace;fill:#6b6b6b}
+.ff-note{font:italic 15px "Source Serif 4",Georgia,serif;fill:#6b6b6b}
+.ff-ok{font:600 15px "Source Serif 4",Georgia,serif;fill:#1d7a3a}
+</style>
+<!-- Before -->
+<text x="20" y="28" class="ff-h">Before</text>
+<line x1="110" y1="110" x2="400" y2="110" stroke="#9a9a9a" stroke-width="3"/>
+<circle cx="110" cy="110" r="14" fill="#fffff8" stroke="#1f1f1f" stroke-width="2.5"/>
+<circle cx="255" cy="110" r="14" fill="#fffff8" stroke="#1f1f1f" stroke-width="2.5"/>
+<circle cx="400" cy="110" r="14" fill="#dff7ec" stroke="#1d7a3a" stroke-width="2.5"/>
+<text x="110" y="146" text-anchor="middle" class="ff-hash">9ce7aa9</text>
+<text x="255" y="146" text-anchor="middle" class="ff-hash">ba5489c</text>
+<text x="400" y="146" text-anchor="middle" class="ff-hash">76942dc</text>
+<rect x="227" y="54" width="56" height="24" rx="5" fill="#0b6bcb"/>
+<text x="255" y="71" text-anchor="middle" class="ff-tag">main</text>
+<line x1="255" y1="78" x2="255" y2="94" stroke="#0b6bcb" stroke-width="2"/>
+<rect x="335" y="54" width="130" height="24" rx="5" fill="#1d7a3a"/>
+<text x="400" y="71" text-anchor="middle" class="ff-tag">feature/names</text>
+<line x1="400" y1="78" x2="400" y2="94" stroke="#1d7a3a" stroke-width="2"/>
+<text x="500" y="105" class="ff-note">main: nothing new</text>
+<text x="500" y="125" class="ff-note">branch: 1 new commit</text>
+<line x1="20" y1="172" x2="660" y2="172" stroke="#e2dfd3" stroke-width="1.5" stroke-dasharray="6 5"/>
+<!-- After -->
+<text x="20" y="202" class="ff-hc">After: git merge feature/names</text>
+<line x1="110" y1="290" x2="400" y2="290" stroke="#9a9a9a" stroke-width="3"/>
+<circle cx="110" cy="290" r="14" fill="#fffff8" stroke="#1f1f1f" stroke-width="2.5"/>
+<circle cx="255" cy="290" r="14" fill="#fffff8" stroke="#1f1f1f" stroke-width="2.5"/>
+<circle cx="400" cy="290" r="14" fill="#dff7ec" stroke="#1d7a3a" stroke-width="2.5"/>
+<text x="110" y="326" text-anchor="middle" class="ff-hash">9ce7aa9</text>
+<text x="255" y="326" text-anchor="middle" class="ff-hash">ba5489c</text>
+<text x="400" y="326" text-anchor="middle" class="ff-hash">76942dc</text>
+<rect x="227" y="234" width="56" height="24" rx="5" fill="none" stroke="#0b6bcb" stroke-width="1.5" stroke-dasharray="4 3" opacity=".6"/>
+<text x="255" y="251" text-anchor="middle" class="ff-hash" fill="#0b6bcb" style="fill:#0b6bcb;opacity:.6">main</text>
+<path d="M270,232 C285,214 310,214 324,228" fill="none" stroke="#0b6bcb" stroke-width="2" marker-end="url(#ff-arrow)"/>
+<rect x="322" y="234" width="56" height="24" rx="5" fill="#0b6bcb"/>
+<text x="350" y="251" text-anchor="middle" class="ff-tag">main</text>
+<line x1="356" y1="258" x2="390" y2="277" stroke="#0b6bcb" stroke-width="2"/>
+<rect x="390" y="234" width="130" height="24" rx="5" fill="#1d7a3a"/>
+<text x="455" y="251" text-anchor="middle" class="ff-tag">feature/names</text>
+<line x1="440" y1="258" x2="410" y2="277" stroke="#1d7a3a" stroke-width="2"/>
+<text x="540" y="285" class="ff-ok">No new commit.</text>
+<text x="540" y="305" class="ff-note">Only the name</text>
+<text x="540" y="323" class="ff-note">main moved.</text>
+</svg>
+<figcaption>A fast-forward: <code>main</code> had no commits of its own, so Git slides the name <code>main</code> forward along the line to the branch's commit.</figcaption>
+</figure>
+<p>The branch has done its job, so delete it:</p>
 <pre><code>git branch -d feature/names     # Deleted branch feature/names</code></pre>
-<div class="checkpoint"><b>Checkpoint:</b> on <code>main</code>, <code>python greet.py</code> prints three greetings, and <code>git branch</code> lists only <code>main</code>.</div>
+<div class="checkpoint"><b>Checkpoint:</b> on <code>main</code>, <code>greet.py</code> in VS Code has the loop over Asha, Ravi and Meera, and <code>git branch</code> lists only <code>main</code>.</div>
 
 <h2 id="b2"><span class="lab-time">0:10–0:16</span> 2. Merge commits, and a hook that refuses them</h2>
 <p>Now make the history split: one commit on a branch, and a different commit on <code>main</code> at the same time. This is what happens when two people work in parallel.</p>
-<pre><code>git switch -c docs/run
-printf '\nRun the script:\n\n    python greet.py\n' &gt;&gt; README.md
-git commit -am "docs: explain how to run the script"
+<pre><code>git switch -c docs/commits</code></pre>
+<p>In VS Code, add these lines at the end of <code>README.md</code>, and save:</p>
+<pre><code>
+## Commit messages
 
-git switch main
-echo '*.log' &gt;&gt; .gitignore
-git commit -am "chore: ignore log files"
-
-git merge docs/run</code></pre>
-<p>This time <code>main</code> cannot move forward, because it has a commit that <code>docs/run</code> does not have. Git must make a <b>merge commit</b>: a commit with two parents that joins the two lines of work. Git writes the message for it, and your hook refuses that message:</p>
-<pre><code>commit-msg: "Merge branch 'docs/run'" does not follow our commit rules.
+Write every message as type(scope): subject, for example feat(greet): add a name.</code></pre>
+<pre><code>git commit -am "docs: describe the commit message format"
+git switch main</code></pre>
+<p>Back on <code>main</code>, the new README section is gone from VS Code: it lives only on <code>docs/commits</code>.</p>
+<p>Now add this line at the end of <code>.gitignore</code>, and save:</p>
+<pre><code>*.log</code></pre>
+<p>Then:</p>
+<pre><code>git commit -am "chore: ignore log files"
+git merge docs/commits</code></pre>
+<p>This time <code>main</code> cannot move forward, because it has a commit that <code>docs/commits</code> does not have. Git does a <b>3-way merge</b>. It finds the <b>merge base</b>, the last commit both branches share, and compares three snapshots: the base, <code>main</code>, and <code>docs/commits</code>. Since the base, <code>main</code> changed <code>.gitignore</code> and <code>docs/commits</code> changed <code>README.md</code>. Git takes both changes and records them in a <b>merge commit</b>: a commit with two parents that joins the two lines of work.</p>
+<figure class="diagram">
+<svg viewBox="0 0 680 330" role="img" aria-labelledby="tw-title tw-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="tw-title">3-way merge</title>
+<desc id="tw-desc">The base commit 76942dc splits into two lines. On main, commit 39dc93e changes .gitignore. On docs/commits, commit 6d689c8 changes README.md. Git compares each side with the base, takes both changes, and makes the merge commit 502741e, which has two parents. main now points to the merge commit.</desc>
+<style>
+.tw-tag{font:600 13px "JetBrains Mono",monospace;fill:#fff}
+.tw-hash{font:12px "JetBrains Mono",monospace;fill:#6b6b6b}
+.tw-hashb{font:600 12px "JetBrains Mono",monospace;fill:#1f1f1f}
+.tw-note{font:italic 14px "Source Serif 4",Georgia,serif;fill:#6b6b6b}
+.tw-chg{font:13px "JetBrains Mono",monospace}
+.tw-num{font:600 13px "JetBrains Mono",monospace;fill:#fff}
+.tw-in{font:600 13px "JetBrains Mono",monospace}
+</style>
+<!-- edges -->
+<line x1="110" y1="110" x2="300" y2="110" stroke="#0b6bcb" stroke-width="3"/>
+<line x1="300" y1="110" x2="510" y2="110" stroke="#0b6bcb" stroke-width="3"/>
+<path d="M110,110 C190,110 200,250 300,250" fill="none" stroke="#1d7a3a" stroke-width="3"/>
+<path d="M300,250 C405,250 420,110 510,110" fill="none" stroke="#1d7a3a" stroke-width="3"/>
+<!-- base -->
+<circle cx="110" cy="110" r="26" fill="none" stroke="#c98a00" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="110" cy="110" r="14" fill="#fff6d6" stroke="#1f1f1f" stroke-width="2.5"/>
+<text x="110" y="115" text-anchor="middle" class="tw-in" fill="#8a5f00">1</text>
+<rect x="72" y="46" width="76" height="24" rx="5" fill="#c98a00"/>
+<text x="110" y="63" text-anchor="middle" class="tw-tag">base</text>
+<text x="110" y="156" text-anchor="middle" class="tw-hash">76942dc</text>
+<text x="110" y="174" text-anchor="middle" class="tw-note">last shared commit</text>
+<!-- main side -->
+<circle cx="300" cy="110" r="14" fill="#eaf4ff" stroke="#0b6bcb" stroke-width="2.5"/>
+<text x="300" y="115" text-anchor="middle" class="tw-in" fill="#0b6bcb">2</text>
+<text x="300" y="86" text-anchor="middle" class="tw-hash">39dc93e</text>
+<text x="300" y="142" text-anchor="middle" class="tw-chg" fill="#0b6bcb">.gitignore</text>
+<text x="300" y="158" text-anchor="middle" class="tw-chg" fill="#0b6bcb">+ *.log</text>
+<!-- docs side -->
+<circle cx="300" cy="250" r="14" fill="#dff7ec" stroke="#1d7a3a" stroke-width="2.5"/>
+<text x="300" y="255" text-anchor="middle" class="tw-in" fill="#1d7a3a">3</text>
+<rect x="244" y="190" width="112" height="24" rx="5" fill="#1d7a3a"/>
+<text x="300" y="207" text-anchor="middle" class="tw-tag">docs/commits</text>
+<line x1="300" y1="214" x2="300" y2="234" stroke="#1d7a3a" stroke-width="2"/>
+<text x="300" y="282" text-anchor="middle" class="tw-hash">6d689c8</text>
+<text x="300" y="300" text-anchor="middle" class="tw-chg" fill="#1d7a3a">README.md</text>
+<text x="300" y="316" text-anchor="middle" class="tw-chg" fill="#1d7a3a">+ ## Commit messages</text>
+<!-- merge commit -->
+<circle cx="510" cy="110" r="20" fill="#fffff8" stroke="#1f1f1f" stroke-width="2.5"/>
+<circle cx="510" cy="110" r="11" fill="#1f1f1f"/>
+<rect x="482" y="46" width="56" height="24" rx="5" fill="#0b6bcb"/>
+<text x="510" y="63" text-anchor="middle" class="tw-tag">main</text>
+<line x1="510" y1="70" x2="510" y2="88" stroke="#0b6bcb" stroke-width="2"/>
+<text x="510" y="152" text-anchor="middle" class="tw-hashb">502741e</text>
+<text x="510" y="170" text-anchor="middle" class="tw-note">merge commit,</text>
+<text x="510" y="187" text-anchor="middle" class="tw-note">2 parents</text>
+<!-- the three snapshots -->
+<g transform="translate(556,226)">
+<circle cx="10" cy="0" r="10" fill="#c98a00"/><text x="10" y="5" text-anchor="middle" class="tw-num">1</text>
+<text x="28" y="5" class="tw-note">base</text>
+<circle cx="10" cy="28" r="10" fill="#0b6bcb"/><text x="10" y="33" text-anchor="middle" class="tw-num">2</text>
+<text x="28" y="33" class="tw-note">main</text>
+<circle cx="10" cy="56" r="10" fill="#1d7a3a"/><text x="10" y="61" text-anchor="middle" class="tw-num">3</text>
+<text x="28" y="61" class="tw-note">docs/commits</text>
+</g>
+<text x="556" y="204" class="tw-note">Git compares:</text>
+</svg>
+<figcaption>A 3-way merge. Git compares <b>base → main</b> and <b>base → docs/commits</b>. Each side changed a different file, so Git keeps both changes in one new commit with two parents. If both sides had changed the same line, Git could not choose: that is a conflict, in block 3.</figcaption>
+</figure>
+<p>Git writes the message for the merge commit, and your hook refuses that message:</p>
+<pre><code>commit-msg: "Merge branch 'docs/commits'" does not follow our commit rules.
   Format:  type(scope): subject      (the scope is optional)
   Subject: starts with a lower-case letter, no full stop at the end
   Example: feat(greet): accept a list of names
@@ -128,15 +215,15 @@ case "$first_line" in
   "Merge "*|"Revert "*) exit 0 ;;   # messages that Git writes itself
 esac</code></pre>
 <p><code>exit 0</code> means “all good”: the hook stops and the commit goes ahead. Now finish the waiting merge. <code>--no-edit</code> keeps Git's message:</p>
-<pre><code>git commit --no-edit        # [main 502741e] Merge branch 'docs/run'
+<pre><code>git commit --no-edit        # [main 502741e] Merge branch 'docs/commits'
 git add .githooks/commit-msg
 git commit -m "build(hooks): accept merge and revert messages from git"
-git branch -d docs/run
+git branch -d docs/commits
 git log --oneline --graph -6</code></pre>
 <pre><code>* 82f2f73 (HEAD -&gt; main) build(hooks): accept merge and revert messages from git
-*   502741e Merge branch 'docs/run'
+*   502741e Merge branch 'docs/commits'
 |\
-| * 6d689c8 docs: explain how to run the script
+| * 6d689c8 docs: describe the commit message format
 * | 39dc93e chore: ignore log files
 |/
 * 76942dc feat(greet): greet a list of names</code></pre>
@@ -144,13 +231,21 @@ git log --oneline --graph -6</code></pre>
 <div class="checkpoint"><b>Checkpoint:</b> the graph shows the merge commit with two lines, and <code>git status</code> is clean.</div>
 
 <h2 id="b3"><span class="lab-time">0:16–0:25</span> 3. Merge conflicts</h2>
-<p>In block 2 the two sides changed different files, so Git combined them on its own. When both sides change <b>the same line</b>, Git cannot know which version you want. That is a <b>merge conflict</b>, and you decide.</p>
+<p>In block 2 the two sides changed different files, so the 3-way merge combined them on its own. When both sides change <b>the same line</b> since the base, Git cannot know which version you want. That is a <b>merge conflict</b>, and you decide.</p>
 <p>A teammate changes the greeting on a branch, while you change the same line on <code>main</code>:</p>
 <pre><code>git switch -c feature/good-morning</code></pre>
-<p>In <code>greet.py</code>, change <code>Hello</code> to <code>Good morning</code>, save, then:</p>
+<p>In <code>greet.py</code>, find this line:</p>
+<pre><code>    return f"Hello, {name}"</code></pre>
+<p>Change it to this, and save:</p>
+<pre><code>    return f"Good morning, {name}"</code></pre>
+<p>Then:</p>
 <pre><code>git commit -am "feat(greet): say good morning"
 git switch main</code></pre>
-<p>On <code>main</code>, the file still says <code>Hello</code>. Add <code>!</code> after <code>{name}</code> so the line reads <code>return f"Hello, {name}!"</code>, save, then:</p>
+<p>On <code>main</code>, the file still says <code>Hello</code>. Find the same line:</p>
+<pre><code>    return f"Hello, {name}"</code></pre>
+<p>Change it to this (an <code>!</code> after <code>{name}</code>), and save:</p>
+<pre><code>    return f"Hello, {name}!"</code></pre>
+<p>Then:</p>
 <pre><code>git commit -am "feat(greet): end the greeting with an exclamation mark"
 git merge feature/good-morning</code></pre>
 <pre><code>Auto-merging greet.py
@@ -166,7 +261,7 @@ Automatic merge failed; fix conflicts and then commit the result.</code></pre>
 <tr><th>Pane</th><th>Shows</th></tr>
 <tr><td>Top left, <code>greet_REMOTE_…py</code></td><td>The version from the branch you are merging in (<code>feature/good-morning</code>): “Good morning”</td></tr>
 <tr><td>Top right, <code>greet_LOCAL_…py</code></td><td>The version on the branch you are on (<code>main</code>, <code>HEAD</code>): the <code>!</code></td></tr>
-<tr><td>Bottom, <b>Result</b></td><td>What <code>greet.py</code> will contain. It starts with the version both sides came from, and says <b>No Changes Accepted</b></td></tr>
+<tr><td>Bottom, <b>Result</b></td><td>What <code>greet.py</code> will contain. It starts with the <b>base</b>, the version both sides came from (snapshot 1 in the block 2 drawing), and says <b>No Changes Accepted</b></td></tr>
 </table>
 <p>The <code>_REMOTE_</code>, <code>_LOCAL_</code>, <code>_BASE_</code> and <code>_BACKUP_</code> files in the Explorer are temporary copies Git made for the tool. Git deletes them when you finish.</p>
 <p>Above each conflict there are buttons. <b>Accept greet_REMOTE…</b> or <b>Accept greet_LOCAL…</b> takes that side's line into the Result. We want both changes: “Good morning” <b>and</b> the <code>!</code>. Click <b>Accept Combination</b> in the top-left pane. VS Code combines the two edits into one line, and the counter changes to <b>0 Conflicts Remaining</b>:</p>
@@ -174,7 +269,7 @@ Automatic merge failed; fix conflicts and then commit the result.</code></pre>
 <p>Always read the Result line before you go on. Accept Combination works here because the two sides changed different words of the line. When it cannot combine them, or gives something wrong, click in the Result pane and type the line you want.</p>
 <p>Click <b>Complete Merge</b>. VS Code saves <code>greet.py</code> and closes the merge editor. Back in the terminal, <code>git mergetool</code> ends and stages the file for you. Check, then finish the merge:</p>
 <pre><code>git status                  # modified:   greet.py   (under "Changes to be committed")
-python greet.py             # Good morning, Asha!  Good morning, Ravi!  Good morning, Meera!
+git diff --staged           # the greeting line changes from Hello to Good morning
 git commit --no-edit        # Merge branch 'feature/good-morning'
 git branch -d feature/good-morning</code></pre>
 <p class="aside"><b>What Git wrote in the file.</b> Before you ran <code>git mergetool</code>, Git had already put both versions into <code>greet.py</code>, between <b>conflict markers</b>. Open the file in VS Code during a conflict and you see them, with buttons above. Any editor works: delete the marker lines, leave the line you want, save, then <code>git add greet.py</code> yourself.</p>
@@ -185,8 +280,8 @@ git branch -d feature/good-morning</code></pre>
 <tr><td><code>=======</code></td><td>Divider between the two versions</td></tr>
 <tr><td><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/good-morning</code></td><td>End. The lines above are the version from the branch you are merging in</td></tr>
 </table>
-<div class="trap"><b>Git lets you commit the markers.</b> If you edit by hand and <code>git add</code> a file that still has <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> in it, Git commits it, and the program breaks. Before <code>git add</code>, run the program or search the file: <code>grep -n '&lt;&lt;&lt;&lt;&lt;&lt;&lt;' greet.py</code> should print nothing. If a merge goes badly and you want to start again, <code>git merge --abort</code> puts the files back as they were before the merge.</div>
-<div class="checkpoint"><b>Checkpoint:</b> <code>python greet.py</code> prints <code>Good morning, Asha!</code>, and <code>git log --oneline --graph -4</code> shows a second merge commit.</div>
+<div class="trap"><b>Git lets you commit the markers.</b> If you edit by hand and <code>git add</code> a file that still has <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> in it, Git commits it, and the program breaks. Before <code>git add</code>, ask Git to look for leftover markers with <code>git diff --check</code>. It should print nothing; a line such as <code>greet.py:2: leftover conflict marker</code> means you missed one. If a merge goes badly and you want to start again, <code>git merge --abort</code> puts the files back as they were before the merge.</div>
+<div class="checkpoint"><b>Checkpoint:</b> line 2 of <code>greet.py</code> reads <code>return f"Good morning, {name}!"</code> with no markers, and <code>git log --oneline --graph -4</code> shows a second merge commit.</div>
 
 <h2 id="b4"><span class="lab-time">0:25–0:37</span> 4. A pull request on GitHub</h2>
 <p>So far every merge happened on your laptop, and nobody read your code first. On a team, you push a branch to GitHub and open a <b>pull request</b> (PR): a request to merge your branch into <code>main</code>, with a page where teammates read the changes and comment on them.</p>
@@ -197,7 +292,7 @@ git push -u origin main</code></pre>
 <p><code>-u</code> links your <code>main</code> to <code>origin/main</code>, so later a plain <code>git push</code> or <code>git pull</code> knows where to go. Refresh the GitHub page: your files and your history are there.</p>
 <p><b>Step 3: make a change on a branch and push the branch.</b></p>
 <pre><code>git switch -c feature/shout</code></pre>
-<p>Add this to the end of <code>greet.py</code>:</p>
+<p>In VS Code, add this to the end of <code>greet.py</code>, and save:</p>
 <pre><code>
 
 def shout(name):
@@ -205,65 +300,60 @@ def shout(name):
 
 
 print(shout("team"))</code></pre>
-<pre><code>python greet.py             # last line: GOOD MORNING, TEAM!
-git commit -am "feat(greet): add a shout function"
+<pre><code>git commit -am "feat(greet): add a shout function"
 git push -u origin feature/shout</code></pre>
 <p>Git's output includes a link:</p>
 <pre><code>remote: Create a pull request for 'feature/shout' on GitHub by visiting:
 remote:      https://github.com/<var>your-username</var>/git-hooks-practice/pull/new/feature/shout</code></pre>
 <p><b>Step 4: open the pull request.</b> Open that link (or click <b>Compare &amp; pull request</b> on the repository page). Check that the base is <code>main</code> and the compare branch is <code>feature/shout</code>. Write:</p>
 <ul>
-<li><b>Title:</b> <code>feat(greet): add a shout function</code>. Use the commit format: in step 7 the title becomes the commit message on <code>main</code>.</li>
-<li><b>Description:</b> what the change does and how to test it, for example “Adds shout(), which returns the greeting in capitals. Test: run python greet.py; the last line is GOOD MORNING, TEAM!”</li>
+<li><b>Title:</b> <code>feat(greet): add a shout function</code>. Use the commit format: in step 7 GitHub copies the title into the merge commit it makes on <code>main</code>.</li>
+<li><b>Description:</b> what the change does and how to test it, for example “Adds shout(), which returns the greeting in capitals. To check: shout("team") gives GOOD MORNING, TEAM!”</li>
 </ul>
 <p>Click <b>Create pull request</b>.</p>
 <p><b>Step 5: review a neighbour's pull request.</b> Swap PR links with the person next to you. On their PR, open the <b>Files changed</b> tab. Hover over the <code>def shout</code> line, click the blue <b>+</b>, and write: “Please add a docstring that says what shout returns.” Click <b>Start a review</b>, then <b>Finish your review</b>, choose <b>Comment</b> and submit.</p>
 <p class="aside">Your neighbour has no write access to your repository, so GitHub shows their review but would not count an <b>Approve</b> from them. On a real team, the repository owner adds teammates as collaborators, and branch rules can require one approval before a merge. Working alone today? Leave the same comment on your own PR.</p>
-<p><b>Step 6: answer the review with a new commit.</b> Back in your terminal, on <code>feature/shout</code>, change the function to:</p>
+<p><b>Step 6: answer the review with a new commit.</b> Back in your terminal, on <code>feature/shout</code>, change the function in VS Code to this, and save:</p>
 <pre><code>def shout(name):
     """Return the greeting for name in capital letters."""
     return greet(name).upper()</code></pre>
 <pre><code>git commit -am "docs(greet): explain what shout returns"
 git push</code></pre>
 <p>Refresh the PR. The new commit appears in it without any extra step: a pull request always shows the latest state of its branch. Reply “Done” on the review comment and click <b>Resolve conversation</b>.</p>
-<p><b>Step 7: merge.</b> Click the arrow next to the green merge button and choose <b>Squash and merge</b>. Squash merging turns all the PR's commits into one new commit on <code>main</code>. GitHub fills the message from your PR title: <code>feat(greet): add a shout function (#1)</code>. Check it, click <b>Confirm squash and merge</b>, then <b>Delete branch</b>.</p>
-<p><b>Step 8: bring your laptop up to date.</b></p>
+<p><b>Step 7: merge.</b> Click the green <b>Merge pull request</b> button, then <b>Confirm merge</b>. GitHub does the same 3-way merge you did in block 2, on its own copy of <code>main</code>, and makes a merge commit with two parents. Its message is <code>Merge pull request #1 from <var>your-username</var>/feature/shout</code>, with your PR title underneath. Then click <b>Delete branch</b>: the branch has done its job.</p>
+<p><b>Step 8: bring your laptop up to date.</b> The merge happened on GitHub, so your laptop's <code>main</code> does not have it yet.</p>
 <pre><code>git switch main
-git pull                    # Fast-forward: greet.py gets the shout function
+git pull                    # Updating …  Fast-forward
 git fetch --prune           # forgets origin/feature/shout, which GitHub deleted
-git branch -d feature/shout</code></pre>
-<pre><code>error: the branch 'feature/shout' is not fully merged
-hint: If you are sure you want to delete it, run 'git branch -D feature/shout'</code></pre>
-<p>Squash merge made a brand-new commit, so your two branch commits are not in <code>main</code>, and <code>-d</code> only deletes branches whose commits are. The changes are in <code>main</code>, so after you check that the PR page says <b>Merged</b>, force the delete with capital <code>-D</code>:</p>
-<pre><code>git branch -D feature/shout</code></pre>
-<div class="checkpoint"><b>Checkpoint:</b> the PR on GitHub shows <b>Merged</b>, and <code>git log --oneline -1</code> on your laptop shows <code>feat(greet): add a shout function (#1)</code>.</div>
+git branch -d feature/shout # Deleted branch feature/shout</code></pre>
+<p><code>git pull</code> is a fast-forward, as in block 1: your <code>main</code> had no new commits of its own, so Git moves it forward to GitHub's merge commit. <code>-d</code> deletes the branch without complaint, because both of its commits are now part of <code>main</code>.</p>
+<div class="checkpoint"><b>Checkpoint:</b> the PR on GitHub shows <b>Merged</b>, and <code>git log --oneline -1</code> on your laptop shows <code>Merge pull request #1 from <var>your-username</var>/feature/shout</code>.</div>
 
 <h2 id="b5"><span class="lab-time">0:37–0:40</span> 5. Check your work</h2>
 <pre><code>git branch -a               # * main   remotes/origin/HEAD -&gt; origin/main   remotes/origin/main
 git status                  # Your branch is up to date with 'origin/main'.
-git log --oneline --graph -8</code></pre>
+git log --oneline --graph -7</code></pre>
 <p>Your graph should look like this (the hashes will be different):</p>
-<pre><code>* da6b205 (HEAD -&gt; main, origin/main) feat(greet): add a shout function (#1)
+<pre><code>*   7c9cb68 (HEAD -&gt; main, origin/main) Merge pull request #1 from your-username/feature/shout
+|\
+| * c9564f9 docs(greet): explain what shout returns
+| * 6bdf780 feat(greet): add a shout function
+|/
 *   ffc7daa Merge branch 'feature/good-morning'
 |\
 | * 3b20fe5 feat(greet): say good morning
 * | 94aea5d feat(greet): end the greeting with an exclamation mark
 |/
-* 82f2f73 build(hooks): accept merge and revert messages from git
-*   502741e Merge branch 'docs/run'
-|\
-| * 6d689c8 docs: explain how to run the script
-* | 39dc93e chore: ignore log files
-|/
-* 76942dc feat(greet): greet a list of names</code></pre>
+* 82f2f73 build(hooks): accept merge and revert messages from git</code></pre>
+<p>The top merge commit was made on GitHub; the one below it, on your laptop. Both are 3-way merges.</p>
 <div class="checkpoint"><b>Done.</b> Keep the folder and the GitHub repository. In lesson 04 you compare ways for a whole team to use branches: trunk-based development and GitFlow.</div>
 
 <h2>Key ideas</h2>
 <p><b>A branch is a movable name for a commit.</b> Creating one is instant and costs nothing. <code>HEAD</code> tells Git which branch you are on, and <code>git switch</code> changes it and the files in your folder.</p>
-<p><b>Three ways a branch joins <code>main</code>.</b> A <b>fast-forward</b> moves the name <code>main</code> forward and adds no commit; it happens only when <code>main</code> has nothing new. A <b>merge commit</b> has two parents and keeps every branch commit. A <b>squash merge</b> adds one new commit that holds all the branch's changes; the branch commits themselves do not reach <code>main</code>.</p>
+<p><b>Two ways a branch joins <code>main</code>.</b> A <b>fast-forward</b> moves the name <code>main</code> forward and adds no commit; it happens only when <code>main</code> has nothing new. A <b>merge commit</b> comes from a 3-way merge of the base and the two branch tips; it has two parents and keeps every branch commit. GitHub's <b>Merge pull request</b> button makes a merge commit too.</p>
 <p><b>A conflict is a question, not an error.</b> When both sides change the same lines, Git writes both versions between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> and waits for you. Run <code>git mergetool</code> (or edit the file and <code>git add</code> it), test, then <code>git commit</code>. Or <code>git merge --abort</code>.</p>
 <p><b>A pull request</b> is a branch plus a conversation: the changes, the review comments, and later the CI results, all on one page. Pushing to the branch updates the PR.</p>
-<p class="aside">A branch is like a draft letter in your own folder at the office. A pull request is putting the draft on your manager's desk with a note. The squash merge is the final letter that goes into the official file, while your drafts stay behind.</p>
+<p class="aside">A branch is like a draft letter in your own folder at the office. A pull request is putting the draft on your manager's desk with a note. Merging the pull request is the manager signing the letter and filing it in the official file.</p>
 
 <h2>Homework</h2>
 <p class="aside">Both questions test CO1 at Bloom's level 2 (Understand).</p>
@@ -286,18 +376,18 @@ git log --oneline --graph -8</code></pre>
 
 <div class="practice-q recall">
 <p class="meta">Practice 2 · CO1 · BL2 · 5 marks · 9 minutes</p>
-<p>A teammate's pull request for <code>feature/login</code> has three commits: <code>feat(auth): add login form</code>, <code>wip</code> and <code>fix typo</code>. The team merges pull requests with <b>Squash and merge</b>. After the merge, <code>git branch -d feature/login</code> on the teammate's laptop refuses to delete the branch.</p>
+<p>Meera runs <code>git merge feature/report</code> on <code>main</code> twice in one week. On Monday Git prints <code>Fast-forward</code> and makes no new commit. On Friday Git makes a commit called <code>Merge branch 'feature/report'</code>. Her friend says: “Friday's merge must have gone wrong. Monday's was the normal one.”</p>
 <ol class="asks">
-<li><span class="am">[3]</span>Compare a fast-forward merge, a merge commit and a squash merge by what each one adds to the history of <code>main</code>.</li>
-<li><span class="am">[2]</span>Explain why <code>git branch -d</code> refuses after the squash merge, and why the team should write the PR title in the Conventional Commits format.</li>
+<li><span class="am">[3]</span>Explain why the two merges behaved differently, and describe what the history of <code>main</code> looks like after each one.</li>
+<li><span class="am">[2]</span>Explain which three snapshots Git compares in Friday's merge, and why it finished without a conflict.</li>
 </ol>
 <textarea aria-label="Answer to practice question 2" placeholder="Write your answer…"></textarea>
 <details><summary>Model answer and marking</summary>
 <ul>
-<li><b>Three merges:</b> a fast-forward adds no commit and only moves <code>main</code> forward; a merge commit adds one commit with two parents and keeps every branch commit in the history; a squash merge adds one new commit with one parent that holds all the changes, and the branch commits do not reach <code>main</code>.</li>
-<li><b>Why <code>-d</code> refuses, and the PR title:</b> <code>-d</code> deletes a branch only if its commits are part of <code>main</code>; after a squash they are not, even though the changes are. With a squash merge, the PR title becomes the message of the one commit on <code>main</code>, and <code>wip</code> and <code>fix typo</code> never reach <code>main</code>. So the title is the message the team reads later, and it must follow the format.</li>
+<li><b>Why they differ:</b> on Monday <code>main</code> had no commits of its own since the branch started, so Git only moved the name <code>main</code> forward to the branch's last commit; the history stays one straight line. By Friday <code>main</code> had its own new commits, so it could not just move forward. Git made a merge commit with two parents, and the history splits and joins again. Neither merge went wrong.</li>
+<li><b>Friday's merge:</b> Git compares the merge base (the last commit both branches share), the tip of <code>main</code>, and the tip of <code>feature/report</code>. The two sides changed different lines or files since the base, so Git could take both changes. It stops with a conflict only when both sides changed the same lines.</li>
 </ul>
-<p class="marking"><b>Marking (5):</b> (i) one mark for each merge type described correctly; (ii) reason for the refusal 1, PR title becomes the commit message on main 1.</p>
+<p class="marking"><b>Marking (5):</b> (i) fast-forward because <code>main</code> had nothing new 1, merge commit because both sides had new commits 1, the two history shapes (straight line; split and join with two parents) 1; (ii) the three snapshots 1, different lines so no conflict 1.</p>
 </details></div>
 
 <h2>Check yourself</h2>
@@ -324,11 +414,11 @@ git log --oneline --graph -8</code></pre>
 <button>Commit the change on the same branch and push it</button>
 <div class="fb"></div></div>
 
-<div class="quiz" data-answer="1" data-explain="A squash merge puts all the changes into one new commit. The branch's own commits are not in main, so -d refuses. Check the PR is merged, then use -D.">
-<p class="q">4. After a squash merge on GitHub, <code>git branch -d feature/shout</code> refuses. Why?</p>
-<button>GitHub has locked the branch</button>
-<button>The branch's own commits are not in main; the squash made a new commit</button>
-<button>You must delete branches on GitHub only</button>
+<div class="quiz" data-answer="1" data-explain="Your main has no commits of its own, so git pull only moves main forward to GitHub's merge commit: a fast-forward. No new commit is made on your laptop.">
+<p class="q">4. You merge your pull request on GitHub with <b>Merge pull request</b>. Your laptop's <code>main</code> has no new commits. What does <code>git pull</code> on <code>main</code> do?</p>
+<button>It stops with a merge conflict</button>
+<button>It fast-forwards main to GitHub's merge commit</button>
+<button>It makes a second merge commit on your laptop</button>
 <div class="fb"></div></div>
 
 <div class="quiz recall">
@@ -346,10 +436,10 @@ git log --oneline --graph -8</code></pre>
 <li><a href="https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts">VS Code documentation, “Resolve merge conflicts”</a><br><span class="why">The inline buttons and the 3-way merge editor, including Accept Combination.</span></li>
 <li><a href="https://git-scm.com/docs/git-mergetool">Git documentation, “git-mergetool”</a><br><span class="why">How Git starts the merge tool and what <code>$LOCAL</code>, <code>$REMOTE</code>, <code>$BASE</code> and <code>$MERGED</code> mean.</span></li>
 <li><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests">GitHub Docs, “About pull requests”</a><br><span class="why">What a pull request is and the parts of its page.</span></li>
-<li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github">GitHub Docs, “About merge methods on GitHub”</a><br><span class="why">Merge commit, squash and rebase merging compared.</span></li>
+<li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github">GitHub Docs, “About merge methods on GitHub”</a><br><span class="why">What the Merge pull request button does. The other methods on that page come in a later lesson.</span></li>
 <li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">GitHub Docs, “Managing your personal access tokens”</a><br><span class="why">How to create the token you use instead of a password.</span></li>
 </ul>
 <p class="checked">Links checked on 8 December 2026.</p>
 
-<nav class="course"><a href="02.git-basics-commit-hooks.html">← Previous: Lesson 02 · Git basics, commit messages and commit hooks</a><a href="../index.html">Course home →</a></nav>
+<nav class="course"><a href="02.git-basics-commit-hooks.html">← Previous: Lesson 02 · Git basics, commit messages and commit hooks</a><a href="04.git-workflows.html">Next: Lesson 04 · Git workflows: trunk-based development and GitFlow →</a></nav>
 </main><script src="../assets/quiz.js"></script></body></html>

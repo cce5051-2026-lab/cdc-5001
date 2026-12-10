@@ -103,3 +103,6 @@ ul.refs .why{color:var(--muted);font-size:.92rem}
 figure{margin:1.2em 0}
 figure img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);border-radius:8px}
 figcaption{font-size:.85rem;color:var(--muted);margin-top:.4em}
+
+/* Drawn diagrams (inline SVG) in lab pages */
+figure.diagram svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:8px}

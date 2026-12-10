@@ -4,7 +4,7 @@
 <h1>Git basics, commit messages and commit hooks</h1>
 <p class="lede">Make clean commits, check every commit message automatically, and share the checks with your team</p>
 
-<div class="box"><b>How to use this page.</b> Work through blocks 1 to 5 in order, typing every command yourself. Each block ends with a checkpoint: do not move on until yours matches. The whole exercise takes about 35 minutes and needs only Git, a terminal and VS Code. The homework and quiz at the end are for after class.</div>
+<div class="box"><b>How to use this page.</b> Work through blocks 1 to 5 in order, typing every command yourself. Each block ends with a checkpoint: do not move on until yours matches. The whole exercise takes about 35 minutes and needs only Git, a terminal and VS Code. You create and edit every file in VS Code; the terminal is only for Git. The homework and quiz at the end are for after class.</div>
 
 <h2>The plan</h2>
 <table class="schedule">
@@ -36,14 +36,15 @@ git config --global mergetool.vscode.cmd 'code --wait --merge "$REMOTE" "$LOCAL"
 git config --global mergetool.keepBackup false</code></pre>
 <p>Type the second line with single quotes exactly as shown: Git fills in the four <code>$</code> names when it runs the tool. <code>keepBackup false</code> stops Git leaving <code>.orig</code> copies of your files behind. Check with <code>git config --global --get merge.tool</code>, which prints <code>vscode</code>.</p>
 <div class="trap"><b>“code: command not found”?</b> On macOS, open VS Code, press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> and run <b>Shell Command: Install 'code' command in PATH</b>. On Windows, reinstall VS Code with <b>Add to PATH</b> ticked. Then open a new terminal.</div>
-<div class="box"><b>On Windows.</b> Type every command on this page in <b>Git Bash</b>, which comes with Git for Windows. Commands such as <code>printf</code>, <code>ls -l</code> and <code>chmod</code> do not exist in cmd, and in PowerShell <code>echo … &gt; .gitignore</code> can write the file in an encoding Git cannot read. Two steps also behave differently, and block 3 points them out.</div>
+<div class="box"><b>On Windows.</b> Type every command on this page in <b>Git Bash</b>, which comes with Git for Windows. Commands such as <code>ls -l</code>, <code>mv</code> and <code>chmod</code> do not exist in cmd. Two steps also behave differently, and block 3 points them out.</div>
 
 <h2 id="b1"><span class="lab-time">0:03–0:12</span> 1. Basic commands on a small repository</h2>
 <p>Create a folder and make it a Git repository. <code>git init</code> creates a hidden <code>.git</code> folder, which holds the whole history.</p>
 <pre><code>mkdir git-hooks-practice &amp;&amp; cd git-hooks-practice
 git init
-git status</code></pre>
-<p>In an editor, create a file named <code>greet.py</code>:</p>
+git status
+code .                    # opens this folder in VS Code</code></pre>
+<p>In VS Code, create a file named <code>greet.py</code> with this content, and save it:</p>
 <pre><code>def greet(name):
     return f"Hello, {name}"
 
@@ -53,20 +54,27 @@ print(greet("CCE 5001"))</code></pre>
 git add greet.py
 git status --short        # A  greet.py    (staged: it goes into the next commit)
 git commit -m "add greeting script"</code></pre>
-<p>Now change <code>Hello</code> to <code>Hi</code> in <code>greet.py</code> and save. Compare what changed before and after staging:</p>
+<p>Now edit <code>greet.py</code>. Find this line:</p>
+<pre><code>    return f"Hello, {name}"</code></pre>
+<p>Change it to this, and save:</p>
+<pre><code>    return f"Hi, {name}"</code></pre>
+<p>Compare what changed before and after staging:</p>
 <pre><code>git diff                  # shows -Hello and +Hi: the change is not staged yet
 git add greet.py
 git diff                  # shows nothing: there are no unstaged changes left
 git diff --staged         # shows the change again: it is staged
 git commit -m "update greeting"
 git log --oneline</code></pre>
-<p>Next, make two mistakes and undo them. One is a debug line you do not want, the other is a file with a secret in it.</p>
-<pre><code>echo "API_KEY=abc123" &gt; .env
-echo "print('debug')" &gt;&gt; greet.py
-git status --short        #  M greet.py    ?? .env
-git restore greet.py      # throws away the unstaged edit to greet.py
-printf '.env\n__pycache__/\n' &gt; .gitignore
-git status --short        # ?? .gitignore   (.env is no longer listed)
+<p>Next, make two mistakes and undo them. One is a file with a secret in it, the other is a debug line you do not want. In VS Code, create a file named <code>.env</code> with this one line, and save it:</p>
+<pre><code>API_KEY=abc123</code></pre>
+<p>Then add this line at the end of <code>greet.py</code>, and save:</p>
+<pre><code>print('debug')</code></pre>
+<pre><code>git status --short        #  M greet.py    ?? .env
+git restore greet.py      # throws away the unstaged edit: the line disappears in VS Code</code></pre>
+<p>Now tell Git never to track <code>.env</code>. In VS Code, create a file named <code>.gitignore</code> with these two lines, and save it:</p>
+<pre><code>.env
+__pycache__/</code></pre>
+<pre><code>git status --short        # ?? .gitignore   (.env is no longer listed)
 git add .gitignore
 git commit -m "ignore env file"
 git show --stat HEAD      # the last commit: who, when, which files</code></pre>
@@ -118,14 +126,18 @@ optional footer, for example: BREAKING CHANGE: greet() now needs two arguments</
 <li><code>pre-commit</code> runs before Git asks for a message. Ours refuses to commit a <code>.env</code> file.</li>
 <li><code>commit-msg</code> runs after you write the message. Git passes the path of the message file as <code>$1</code>. Ours checks the first line against the rules from block 2.</li>
 </ul>
-<p>Create <code>.git/hooks/pre-commit</code>:</p>
+<p>VS Code hides the <code>.git</code> folder in its Explorer, so open each hook file from the terminal. <code>code</code> with a file name that does not exist yet opens an empty tab, and saving the tab creates the file:</p>
+<pre><code>code .git/hooks/pre-commit</code></pre>
+<p>Type or paste this, and save:</p>
 <pre><code>#!/bin/sh
 # Stop the commit if a .env file is staged.
 if git diff --cached --name-only | grep -q '\.env$'; then
   echo "pre-commit: .env files hold secrets. Unstage it with: git restore --staged .env"
   exit 1
 fi</code></pre>
-<p>Create <code>.git/hooks/commit-msg</code>. Copy the <code>pattern</code> line exactly:</p>
+<p>Open the second hook the same way:</p>
+<pre><code>code .git/hooks/commit-msg</code></pre>
+<p>Type or paste this, and save. Copy the <code>pattern</code> line exactly:</p>
 <pre><code>#!/bin/sh
 # Check the first line of the commit message.
 # $1 is the path of the file that holds the message.
@@ -147,19 +159,21 @@ fi</code></pre>
 <tr><td><code>: [a-z]</code></td><td>A colon, a space, then a lower-case letter</td></tr>
 <tr><td><code>(.*[^.])?$</code></td><td>The rest of the line, which must not end with a full stop</td></tr>
 </table>
-<p><b>Test 1: before making them executable.</b> Add a line and commit with a bad message:</p>
-<pre><code>echo "# test" &gt;&gt; greet.py
-git add greet.py
+<p><b>Test 1: before making them executable.</b> Add this line at the end of <code>greet.py</code>, and save:</p>
+<pre><code># test</code></pre>
+<p>Then commit with a bad message:</p>
+<pre><code>git add greet.py
 git commit -m "wip"</code></pre>
 <p>The commit goes through, and Git prints:</p>
 <pre><code>hint: The '.git/hooks/pre-commit' hook was ignored because it's not set as executable.
 hint: The '.git/hooks/commit-msg' hook was ignored because it's not set as executable.</code></pre>
 <p class="aside"><b>On Windows</b> this test is different. Windows files have no execute permission, so Git for Windows runs any hook that starts with <code>#!</code>. The <code>wip</code> commit is refused straight away. Commit it as <code>git commit --no-verify -m "wip"</code> so your history matches this page, and keep going. <code>chmod +x</code> below changes nothing on Windows, but it does no harm.</p>
-<p>Git runs a hook only if the file has execute permission. Fix that, then test again. Before you run each commit, guess whether the hook accepts it.</p>
-<pre><code>chmod +x .git/hooks/pre-commit .git/hooks/commit-msg
-
-echo "# x" &gt;&gt; greet.py
-git add greet.py
+<p>Git runs a hook only if the file has execute permission. Fix that:</p>
+<pre><code>chmod +x .git/hooks/pre-commit .git/hooks/commit-msg</code></pre>
+<p>Now test again. Add this line at the end of <code>greet.py</code>, and save:</p>
+<pre><code># x</code></pre>
+<p>Then run these commits. Before each one, guess whether the hook accepts it.</p>
+<pre><code>git add greet.py
 git commit -m "fixed stuff"                  # refused: no type
 git commit -m "Fix: typo"                    # refused: type in capitals
 git commit -m "feat: Add a list of names."   # refused: capital letter, full stop</code></pre>
@@ -177,9 +191,10 @@ Marks greet.py so we can test the hooks.</code></pre>
 <pre><code>git add -f .env                       # -f: add it even though it is ignored
 git commit -m "chore: add config"     # refused by pre-commit
 git restore --staged .env             # unstage it again</code></pre>
-<p><b>Test 2: skip the hooks.</b> Anyone can bypass them with <code>--no-verify</code>. Then fix the message with <code>--amend</code>, which replaces the last commit's message. The hook checks the new message too.</p>
-<pre><code>echo "# y" &gt;&gt; greet.py
-git add greet.py
+<p><b>Test 2: skip the hooks.</b> Anyone can bypass them with <code>--no-verify</code>. Then fix the message with <code>--amend</code>, which replaces the last commit's message. The hook checks the new message too. Add this line at the end of <code>greet.py</code>, and save:</p>
+<pre><code># y</code></pre>
+<p>Then:</p>
+<pre><code>git add greet.py
 git commit --no-verify -m "oops"      # accepted: no hook ran
 git commit --amend -m "test: add marker comments"</code></pre>
 <p>The <code>wip</code> commit from test 1 stays in your history. That is fine for this exercise.</p>
@@ -195,14 +210,15 @@ mv .git/hooks/pre-commit .git/hooks/commit-msg .githooks/
 git config core.hooksPath .githooks
 git config core.hooksPath             # prints: .githooks</code></pre>
 <p><code>core.hooksPath</code> tells Git to run hooks from <code>.githooks</code> instead of <code>.git/hooks</code>.</p>
-<p><b>Step 2: make the hooks work on every operating system.</b> Your team may use Linux, macOS and Windows. Two things can break a shared hook:</p>
-<pre><code>git add --chmod=+x .githooks/pre-commit .githooks/commit-msg
-echo ".githooks/* text eol=lf" &gt; .gitattributes</code></pre>
+<p><b>Step 2: make the hooks work on every operating system.</b> Your team may use Linux, macOS and Windows. Two things can break a shared hook. Record the execute permission inside Git:</p>
+<pre><code>git add --chmod=+x .githooks/pre-commit .githooks/commit-msg</code></pre>
+<p>Then, in VS Code, create a file named <code>.gitattributes</code> with this one line, and save it:</p>
+<pre><code>.githooks/* text eol=lf</code></pre>
 <ul>
 <li><code>--chmod=+x</code> records the execute permission inside Git. A hook committed from Windows is otherwise stored as not executable, and Git on Linux and macOS ignores it.</li>
 <li><code>.gitattributes</code> tells Git to check out the hooks with Linux line endings (LF) on every machine. Git for Windows usually converts files to Windows line endings (CRLF), and a shell script with CRLF fails with errors such as <code>then\r: not found</code>.</li>
 </ul>
-<p><b>Step 3: tell teammates the one command they need.</b> The setting itself lives in <code>.git/config</code>, so it is not committed either. Create <code>README.md</code>:</p>
+<p><b>Step 3: tell teammates the one command they need.</b> The setting itself lives in <code>.git/config</code>, so it is not committed either. In VS Code, create <code>README.md</code> with this content, and save it:</p>
 <pre><code># git-hooks-practice
 
 After cloning, turn on the shared Git hooks once:
@@ -213,15 +229,20 @@ After cloning, turn on the shared Git hooks once:
 git status --short        # A .gitattributes  A .githooks/commit-msg  A .githooks/pre-commit  A README.md
 git commit -m "Added shared hooks"                   # refused
 git commit -m "build: share git hooks with the team" # accepted</code></pre>
-<p><b>Step 5: act as a teammate.</b> Clone your repository into a new folder. First commit without the setting, then with it:</p>
+<p><b>Step 5: act as a teammate.</b> Clone your repository into a new folder, and open the clone's <code>greet.py</code> in VS Code:</p>
 <pre><code>cd ..
 git clone git-hooks-practice teammate
 cd teammate
 ls -l .githooks                       # both hooks arrived, still executable (-rwxr-xr-x)
-echo "x" &gt;&gt; greet.py
-git commit -am "bad one"              # accepted: the hooks are not turned on yet
-git config core.hooksPath .githooks   # the command from README.md
-echo "x" &gt;&gt; greet.py
+code greet.py</code></pre>
+<p>First commit without the setting. Add this line at the end of the clone's <code>greet.py</code>, and save:</p>
+<pre><code># teammate 1</code></pre>
+<p>Then:</p>
+<pre><code>git commit -am "bad one"              # accepted: the hooks are not turned on yet</code></pre>
+<p>Now turn the hooks on, with the command from <code>README.md</code>, and try again. Add this line at the end of <code>greet.py</code>, and save:</p>
+<pre><code># teammate 2</code></pre>
+<p>Then:</p>
+<pre><code>git config core.hooksPath .githooks
 git commit -am "bad two"              # refused by commit-msg
 cd ../git-hooks-practice</code></pre>
 <p class="aside">Bigger projects use a tool to run that setup step for them. JavaScript projects often use <b>husky</b> with <b>commitlint</b>, which run when you install the project's packages with npm. Python projects often use the <b>pre-commit</b> framework. Each one does what you did by hand: keeps the hooks in the repository and points Git at them.</p>
