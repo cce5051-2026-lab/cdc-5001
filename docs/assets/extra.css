@@ -1,0 +1,54 @@
+/* Lesson widgets (quizzes, checkpoints, practice questions, diagrams) on top of Material for MkDocs.
+   Colours follow Material's light and dark schemes. */
+:root{--c-ok:#1d7a3a;--c-bad:#b3261e;--c-note:#f7f3df;--c-rule:var(--md-default-fg-color--lightest)}
+[data-md-color-scheme="slate"]{--c-ok:#4caf50;--c-bad:#ef5350;--c-note:#2b2a22}
+
+.md-typeset .lede{font-style:italic;color:var(--md-default-fg-color--light);font-size:1.05em;margin-top:-.6em}
+.md-typeset .aside{border-left:3px solid var(--c-rule);padding:.2em 0 .2em 1em;color:var(--md-default-fg-color--light)}
+.md-typeset .box{background:var(--c-note);border-radius:6px;padding:.8em 1.1em;margin:1.4em 0}
+
+/* Timings */
+.md-typeset .lab-time{display:inline-block;font:600 .62rem var(--md-code-font-family);letter-spacing:.06em;
+  background:var(--md-code-bg-color);color:var(--md-default-fg-color--light);border:1px solid var(--c-rule);
+  border-radius:99px;padding:3px 9px;vertical-align:middle;margin-right:8px}
+.md-typeset table.schedule{display:table;border-collapse:collapse;font-size:.85em}
+.md-typeset table.schedule th,.md-typeset table.schedule td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--c-rule)}
+.md-typeset table.schedule td:first-child{font:600 .9em var(--md-code-font-family);white-space:nowrap;color:var(--md-default-fg-color--light)}
+
+/* Checkpoints and traps */
+.md-typeset .checkpoint{border-left:3px solid var(--c-ok);background:var(--md-code-bg-color);border-radius:0 6px 6px 0;padding:.6em 1em;margin:1.2em 0}
+.md-typeset .checkpoint b{color:var(--c-ok)}
+.md-typeset .trap{border:1px solid var(--c-bad);border-radius:8px;padding:.7em 1em;margin:1.2em 0}
+.md-typeset .trap b{color:var(--c-bad)}
+
+/* Quizzes */
+.md-typeset .quiz{border:1px solid var(--c-rule);border-radius:8px;padding:1em 1.1em;margin:1.2em 0}
+.md-typeset .quiz p.q{margin:0 0 .6em;font-weight:700}
+.md-typeset .quiz button{display:block;width:100%;text-align:left;font:inherit;background:none;color:var(--md-default-fg-color);
+  border:1px solid var(--c-rule);border-radius:6px;padding:.45em .8em;margin:.35em 0;cursor:pointer}
+.md-typeset .quiz button:hover{border-color:var(--md-accent-fg-color)}
+.md-typeset .quiz button.ok{border-color:var(--c-ok);color:var(--c-ok)}
+.md-typeset .quiz button.bad{border-color:var(--c-bad);color:var(--c-bad)}
+.md-typeset .quiz .fb{color:var(--md-default-fg-color--light);min-height:1.2em}
+
+/* Answer boxes */
+.md-typeset .recall textarea{width:100%;min-height:70px;font:inherit;background:var(--md-default-bg-color);color:var(--md-default-fg-color);
+  border:1px solid var(--c-rule);border-radius:6px;padding:.5em}
+
+/* Practice questions */
+.md-typeset .practice-q{border:1px solid var(--md-primary-fg-color);border-radius:8px;padding:.9em 1.1em;margin:1.4em 0}
+.md-typeset .practice-q .meta{font:600 .65rem var(--md-code-font-family);letter-spacing:.06em;text-transform:uppercase;color:var(--md-primary-fg-color);margin:0 0 .6em}
+.md-typeset .practice-q .marking{border-top:1px solid var(--c-rule);padding-top:.5em;color:var(--md-default-fg-color--light)}
+.md-typeset .practice-q ol.asks{list-style:lower-roman}
+.md-typeset .practice-q .am{float:right;margin-left:1em;font:600 .75em var(--md-code-font-family);color:var(--md-default-fg-color--light)}
+
+/* References */
+.md-typeset ul.refs .why{color:var(--md-default-fg-color--light)}
+.md-typeset .checked{color:var(--md-default-fg-color--light);font-size:.85em}
+
+/* Screenshots and drawn diagrams */
+.md-typeset figure img{display:block;max-width:100%;height:auto;border:1px solid var(--c-rule);border-radius:8px}
+.md-typeset figcaption{font-size:.85em;color:var(--md-default-fg-color--light);max-width:none}
+.md-typeset figure.diagram svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--c-rule);border-radius:8px}
+
+@media print{.md-typeset .quiz button{border-color:#999}}

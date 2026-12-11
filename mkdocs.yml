@@ -1,0 +1,72 @@
+site_name: CCE 5001 · DevOps for Cloud
+site_description: Lesson pages for CCE 5001 (DevOps for Cloud)
+site_url: https://cce5051-2026-lab.github.io/cdc-5001/
+repo_url: https://github.com/cce5051-2026-lab/cdc-5001
+repo_name: cce5051-2026-lab/cdc-5001
+edit_uri: ""
+
+# The site lives in ./docs. slides/*.md are the instructor's private sources and are not part of it.
+docs_dir: docs
+# Keep the old addresses (lessons/02.git-basics-commit-hooks.html) working.
+use_directory_urls: false
+
+theme:
+  name: material
+  icon:
+    logo: material/source-branch
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.footer
+    - navigation.top
+    - navigation.tracking
+    - content.code.copy
+    - search.highlight
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+extra_css:
+  - assets/extra.css
+extra_javascript:
+  - assets/quiz.js
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Roadmap: roadmap.html
+  - Lessons:
+      - 01 · Introduction to DevOps: lessons/01.introduction-to-devops.md
+      - 02 · Git basics and commit hooks: lessons/02.git-basics-commit-hooks.md
+      - 03 · Branching, conflicts, pull requests: lessons/03.git-branching-pull-requests.md
+      - 04 · Git workflows: lessons/04.git-workflows.md
+  - Labs (CCE 5051): https://cce5051-2026-lab.github.io/

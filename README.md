@@ -1,5 +1,5 @@
 # CCE 5001 · DevOps for Cloud
 
-Slides and lesson pages: https://cce5051-2026-lab.github.io/cdc-5001/
+Lesson pages and slides: https://cce5051-2026-lab.github.io/cdc-5001/
 
-Generated with cr-slides. Edit the source in the instructor's course folder, not here.
+A Material for MkDocs site, built and deployed by GitHub Actions on every push to `main`. Generated with cr-slides: edit the source in the instructor's course folder, not here.
