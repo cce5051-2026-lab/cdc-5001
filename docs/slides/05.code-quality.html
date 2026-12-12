@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 05 · Code quality: linting, static analysis and tests</title>
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+
+<!-- Arrowheads shared by the diagrams in this deck -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="reveal"><div class="slides">
+
+<!-- 1 · Title -->
+<section class="title" data-state="title-slide">
+  <div class="kicker">CCE 5001 · Lesson 05</div>
+  <h1>Code quality: linting, static analysis and tests</h1>
+  <p class="sub">Four kinds of checks, each catching a different mistake</p>
+</section>
+
+<!-- 2 · Scenario -->
+<section>
+  <div class="kicker">Scenario</div>
+  <h2>The notes API works, but it has six mistakes in it</h2>
+  <p>A team writes a small notes API. They try it once in the browser, it works, and they merge it. It still has six mistakes. <span class="muted">(An invented example.)</span></p>
+  <p>Nobody checks every change the same way every time, and each mistake needs a different kind of check to find it.</p>
+  <p class="take fragment">The task: add one check at a time and see what each one finds.</p>
+</section>
+
+<!-- 3 · Divider -->
+<section class="divider"><div class="num">01</div><h2>Four kinds of checks</h2><p>What each one runs, and what it can find</p></section>
+
+<!-- 4 -->
+<section>
+  <h2>Four kinds of checks differ in how much of the system they run</h2>
+  <table class="tight">
+    <tr><th>Check</th><th>What runs</th><th>Speed</th><th>What it finds</th></tr>
+    <tr><th>Static analysis</th><td>Nothing: a tool reads the code</td><td>Fastest</td><td>Unused code, risky patterns, messy layout</td></tr>
+    <tr><th>Unit test</th><td>One function on its own</td><td>Very fast</td><td>Wrong logic in that function</td></tr>
+    <tr><th>Integration test</th><td>Several parts together: API and database</td><td>Slower</td><td>Parts that do not fit together</td></tr>
+    <tr><th>End-to-end test</th><td>The real server, over real HTTP, with its real settings</td><td>Slowest</td><td>Setup mistakes, whole user flows</td></tr>
+  </table>
+  <p class="take">Each kind finds mistakes the others miss.</p>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2>A linter, a formatter and a type checker read code without running it</h2>
+  <table>
+    <tr><th>Tool</th><th>Looks at</th><th>Example from the notes API</th></tr>
+    <tr><th>Formatter</th><td>Layout: spaces, quotes, line length</td><td><code>def health( ):</code> becomes <code>def health():</code></td></tr>
+    <tr><th>Linter</th><td>Patterns: unused code, likely bugs, security</td><td><code>import json</code> that is never used</td></tr>
+    <tr><th>Type checker</th><td>Types: does each value match its declared type?</td><td><code>add_note</code> promises an <code>int</code>, but can return <code>None</code></td></tr>
+  </table>
+  <p>ruff is our linter and formatter. Python's type checkers are mypy, Pyright and ty; this lesson names them, but does not run them.</p>
+  <p class="take">ruff finds bad code patterns; a type checker finds wrong types.</p>
+</section>
+
+<!-- 6 · Test pyramid -->
+<section>
+  <h2>The test pyramid: many fast tests at the bottom, few slow ones at the top</h2>
+  <svg class="d" viewBox="0 0 1170 440" style="height:400px" role="img" aria-label="The test pyramid. Bottom layer, the widest: unit tests, many, fast and cheap. Middle layer: integration tests. Top layer, the narrowest: end-to-end tests, few, slow and costly. An arrow on the left points up: slower and costlier to run and to fix. An arrow on the right points down: more tests. Under the pyramid is a separate flat bar: static checks, which are not tests and run on every save or commit.">
+    <polygon class="cp" points="585,10 695,130 475,130"/>
+    <text class="b" x="585" y="112" text-anchor="middle">End-to-end</text>
+    <polygon class="svc" points="475,140 695,140 795,250 375,250"/>
+    <text class="b" x="585" y="205" text-anchor="middle">Integration tests</text>
+    <polygon class="pod" points="375,260 795,260 895,370 275,370"/>
+    <text class="b" x="585" y="308" text-anchor="middle">Unit tests</text>
+    <text class="s" x="585" y="342" text-anchor="middle">many, fast, cheap</text>
+    <rect class="box" x="255" y="385" width="660" height="50" rx="10"/>
+    <text class="s" x="585" y="418" text-anchor="middle">Static checks: not tests; run on every save or commit</text>
+    <path class="arrow" d="M200,365 L200,20"/>
+    <text class="s" x="180" y="170" text-anchor="end">slower,</text>
+    <text class="s" x="180" y="200" text-anchor="end">costlier to run</text>
+    <text class="s" x="180" y="230" text-anchor="end">and to fix</text>
+    <path class="arrow acc" d="M970,20 L970,365"/>
+    <text class="s acc" x="990" y="200">more tests</text>
+  </svg>
+  <p class="muted">Some teams keep more integration tests than unit tests (the “testing trophy”). Both keep many fast checks and few slow ones.</p>
+  <p class="src">Source: <a href="https://martinfowler.com/articles/practical-test-pyramid.html">Ham Vocke, “The Practical Test Pyramid”</a>; <a href="https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications">Kent C. Dodds, “The Testing Trophy and Testing Classifications”</a></p>
+</section>
+
+<!-- 7 · Check 1 -->
+<section>
+  <div class="kicker">Check 1</div>
+  <p class="q">Classify each check as static analysis, unit, integration or end-to-end.</p>
+  <ol type="a">
+    <li>A test calls <code>check_title("")</code> and expects an error.</li>
+    <li>A tool reports an import that is never used.</li>
+    <li>A pytest test uses TestClient and a temporary database.</li>
+    <li>Postman creates a note on the running server.</li>
+  </ol>
+  <div class="a fragment"><ol type="a">
+    <li>Unit test</li>
+    <li>Static analysis</li>
+    <li>Integration test: pytest is the tool, not the kind of test</li>
+    <li>End-to-end test</li>
+  </ol></div>
+</section>
+
+<!-- 8 · Divider -->
+<section class="divider"><div class="num">02</div><h2>Adding the checks one at a time</h2><p>github.com/cce5051-2026-lab/notes-api-demo · tags 01-app to 05-e2e</p>
+</section>
+
+<!-- 9 · 02-lint -->
+<section>
+  <div class="kicker">02-lint</div>
+  <h2>ruff reads the code and finds three mistakes without running it</h2>
+  <ol class="lead">
+    <li>Tool: ruff. No code runs.</li>
+    <li>Rule sets E, F, I first; then B and S.</li>
+    <li>Watch for mistakes 1–3: an unused import, messy layout, SQL built from an f-string.</li>
+  </ol>
+  <p class="take">Static analysis is the cheapest check, so it runs first.</p>
+</section>
+
+<!-- 10 · 03-unit -->
+<section>
+  <div class="kicker">03-unit</div>
+  <h2>A unit test checks one function on its own</h2>
+  <ol class="lead">
+    <li>Tool: pytest.</li>
+    <li>Runs <code>check_title()</code> only: no server, no database.</li>
+    <li>Watch for mistake 4: a title of exactly 100 characters.</li>
+  </ol>
+  <p class="take">A failing unit test points at one function, so the fix is quick to find.</p>
+</section>
+
+<!-- 11 · 04-integration -->
+<section>
+  <div class="kicker">04-integration</div>
+  <h2>An integration test checks the parts working together</h2>
+  <ol class="lead">
+    <li>Tools: pytest and TestClient, with a new, empty database for each test.</li>
+    <li>Runs the API routes and the database together, inside pytest.</li>
+    <li>Watch for mistake 5: asking for a note that does not exist.</li>
+  </ol>
+  <p class="take">Integration tests find parts that do not fit together.</p>
+</section>
+
+<!-- 12 · 05-e2e -->
+<section>
+  <div class="kicker">05-e2e</div>
+  <h2>An end-to-end test uses the real server the way a client does</h2>
+  <ol class="lead">
+    <li>Tool: Postman, 4 requests that pass data from one to the next.</li>
+    <li>Runs the real server with its real settings. Nothing is replaced.</li>
+    <li>Watch for mistake 6: <code>/health</code> works, but saving a note fails.</li>
+  </ol>
+  <p class="take">Only the real setup shows mistakes in the real setup.</p>
+</section>
+
+<!-- 13 · Divider -->
+<section class="divider"><div class="num">03</div><h2>The same stages everywhere</h2><p>Other languages use the same checks with different tools</p></section>
+
+<!-- 14 · JavaScript -->
+<section>
+  <h2>A JavaScript project has the same stages with different tools</h2>
+  <table class="tight">
+    <tr><th>Stage</th><th>Python (notes API)</th><th>JavaScript / TypeScript</th></tr>
+    <tr><td>Format</td><td><code>ruff format</code></td><td>Prettier</td></tr>
+    <tr><td>Lint, static analysis</td><td><code>ruff check</code></td><td>ESLint</td></tr>
+    <tr><td>Type check</td><td>mypy, Pyright or ty (not run here)</td><td><code>tsc --noEmit</code></td></tr>
+    <tr><td>Unit tests</td><td>pytest</td><td>Vitest or Jest</td></tr>
+    <tr><td>Integration tests</td><td>pytest + TestClient</td><td>Vitest or Jest + Supertest</td></tr>
+    <tr><td>End-to-end (API)</td><td>Postman (Newman in CI)</td><td>Postman (Newman in CI)</td></tr>
+    <tr><td>End-to-end (browser)</td><td>None here: no screens</td><td>Playwright or Cypress</td></tr>
+    <tr><td>Packages, running tools</td><td>uv</td><td>npm or pnpm</td></tr>
+  </table>
+  <p class="muted">Biome does in JavaScript what ruff does in Python: lint and format in one tool.</p>
+</section>
+
+<!-- 15 · Recap -->
+<section>
+  <h2>Each check caught mistakes the earlier ones could not</h2>
+  <table class="tight">
+    <tr><th>#</th><th>Mistake</th><th>Found by</th><th>Why the earlier checks missed it</th></tr>
+    <tr><td>1</td><td>Unused import</td><td>ruff (F401)</td><td>First check</td></tr>
+    <tr><td>2</td><td>Messy layout</td><td><code>ruff format</code></td><td>First check</td></tr>
+    <tr><td>3</td><td>SQL built from an f-string</td><td>ruff (S608)</td><td>First check</td></tr>
+    <tr><td>4</td><td>100-character title rejected</td><td>Unit test</td><td>Only running the code shows the wrong answer</td></tr>
+    <tr><td>5</td><td>Missing note crashes</td><td>Integration test</td><td>Unit tests never call the API (a type checker would)</td></tr>
+    <tr><td>6</td><td>Notes fail on the real server</td><td>End-to-end test</td><td>Tests always set their own database</td></tr>
+  </table>
+  <p class="take">A test only catches what it checks.</p>
+</section>
+
+<!-- 16 · Check 2 -->
+<section>
+  <div class="kicker">Check 2</div>
+  <p class="q">Which is the cheapest check that catches each mistake?</p>
+  <ol type="a">
+    <li>A password written in the code.</li>
+    <li>A discount function gives 110 % off.</li>
+    <li>When the payment service does not answer, the payment page shows a 500 error instead of “try again later”.</li>
+  </ol>
+  <div class="a fragment"><ol type="a">
+    <li>Static analysis: ruff's S rules flag hard-coded passwords</li>
+    <li>Unit test: one function gives the wrong answer</li>
+    <li>Integration test, with the payment service replaced by a fake that does not answer</li>
+  </ol></div>
+</section>
+
+<!-- 17 · Exit question -->
+<section>
+  <div class="kicker">Exit question</div>
+  <p class="q">Explain why a project keeps many unit tests and only a few end-to-end tests.</p>
+  <div class="a fragment">Unit tests run in milliseconds and point at one function, so a failure is quick to find and fix. End-to-end tests need the whole system running, take much longer, and can fail for many reasons, including flaky failures (a test that fails one time and passes the next with no code change). So teams write many unit tests, and keep end-to-end tests for the few flows that matter most.</div>
+</section>
+
+<!-- 18 · Read next -->
+<section class="title">
+  <div class="kicker">Read next</div>
+  <h2>After class</h2>
+  <ul class="refs">
+    <li><a href="../lessons/05.code-quality.html">Lesson 05 page</a> <span class="why">· every stage of the demo, with the real output</span></li>
+    <li>Lab 02 <span class="why">· run ruff and pytest yourself, and write an integration test</span></li>
+    <li><a href="https://martinfowler.com/articles/practical-test-pyramid.html">Ham Vocke, “The Practical Test Pyramid”</a> <span class="why">· the pyramid, with worked examples</span></li>
+    <li><a href="https://docs.astral.sh/ruff/rules/">ruff, “Rules”</a> <span class="why">· every rule set and what it catches</span></li>
+  </ul>
+</section>
+
+</div></div>
+
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/plugin/notes.js"></script>
+<script src="vendor/reveal/plugin/highlight.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1280,
+    height: 720,
+    margin: 0.04,
+    center: false,
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    plugins: [RevealNotes, RevealHighlight]
+  });
+</script>
+</body>
+</html>
