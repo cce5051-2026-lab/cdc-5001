@@ -1,4 +1,6 @@
 ---
+hide:
+  - toc
 title: "CCE 5001 · DevOps for Cloud"
 ---
 

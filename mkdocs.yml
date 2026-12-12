@@ -22,7 +22,6 @@ theme:
     - navigation.tracking
     - content.code.copy
     - search.highlight
-    - toc.follow
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
