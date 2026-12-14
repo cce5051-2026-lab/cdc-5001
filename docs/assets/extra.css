@@ -7,14 +7,6 @@
 .md-typeset .aside{border-left:3px solid var(--c-rule);padding:.2em 0 .2em 1em;color:var(--md-default-fg-color--light)}
 .md-typeset .box{background:var(--c-note);border-radius:6px;padding:.8em 1.1em;margin:1.4em 0}
 
-/* Timings */
-.md-typeset .lab-time{display:inline-block;font:600 .62rem var(--md-code-font-family);letter-spacing:.06em;
-  background:var(--md-code-bg-color);color:var(--md-default-fg-color--light);border:1px solid var(--c-rule);
-  border-radius:99px;padding:3px 9px;vertical-align:middle;margin-right:8px}
-.md-typeset table.schedule{display:table;border-collapse:collapse;font-size:.85em}
-.md-typeset table.schedule th,.md-typeset table.schedule td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--c-rule)}
-.md-typeset table.schedule td:first-child{font:600 .9em var(--md-code-font-family);white-space:nowrap;color:var(--md-default-fg-color--light)}
-
 /* Checkpoints and traps */
 .md-typeset .checkpoint{border-left:3px solid var(--c-ok);background:var(--md-code-bg-color);border-radius:0 6px 6px 0;padding:.6em 1em;margin:1.2em 0}
 .md-typeset .checkpoint b{color:var(--c-ok)}
