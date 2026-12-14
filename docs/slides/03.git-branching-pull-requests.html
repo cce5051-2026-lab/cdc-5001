@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 03 · Comic: Git branching, merge conflicts and pull requests</title>
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="comic.css">
+</head>
+<body>
+
+<!-- Comic characters, drawn once and reused with <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+
+    <!-- Asha: teal shirt, ponytail, holding a laptop -->
+    <symbol id="asha" viewBox="0 0 120 165">
+      <path d="M76,30 C102,42 104,82 92,104 C84,86 84,60 72,44 Z" fill="#2b1a12"/>
+      <rect x="45" y="120" width="12" height="32" rx="5" fill="#26324d"/>
+      <rect x="63" y="120" width="12" height="32" rx="5" fill="#26324d"/>
+      <ellipse cx="49" cy="155" rx="10" ry="5" fill="#1f1f1f"/>
+      <ellipse cx="72" cy="155" rx="10" ry="5" fill="#1f1f1f"/>
+      <path d="M38,86 L24,110 M82,86 L97,104" stroke="#9c6644" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <rect x="34" y="70" width="52" height="56" rx="15" fill="#0e9594"/>
+      <circle cx="38" cy="82" r="9" fill="#0e9594"/><circle cx="82" cy="82" r="9" fill="#0e9594"/>
+      <rect x="42" y="94" width="37" height="26" rx="3" fill="#eceff1" stroke="#1f1f1f" stroke-width="2.5"/>
+      <rect x="47" y="100" width="18" height="4" rx="2" fill="#0a5fb4"/>
+      <rect x="47" y="108" width="26" height="4" rx="2" fill="#1d6a33"/>
+      <rect x="54" y="66" width="12" height="10" fill="#9c6644"/>
+      <circle cx="60" cy="44" r="27" fill="#9c6644"/>
+      <path d="M33,45 C34,20 48,13 61,13 C77,13 88,24 87,45 C80,32 72,27 60,27 C46,27 38,34 33,45 Z" fill="#2b1a12"/>
+      <circle cx="43" cy="52" r="2.6" fill="#ffd93d"/><circle cx="77" cy="52" r="2.6" fill="#ffd93d"/>
+      <circle cx="50" cy="46" r="2.8" fill="#1f1f1f"/><circle cx="70" cy="46" r="2.8" fill="#1f1f1f"/>
+      <path d="M45,40 Q50,37 55,40 M65,40 Q70,37 75,40" stroke="#1f1f1f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M52,56 Q60,63 68,56" stroke="#1f1f1f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <circle cx="42" cy="55" r="4" fill="#e07a5f" opacity=".75"/><circle cx="78" cy="55" r="4" fill="#e07a5f" opacity=".75"/>
+    </symbol>
+
+    <!-- Ravi: orange shirt, short hair -->
+    <symbol id="ravi" viewBox="0 0 120 165">
+      <rect x="45" y="120" width="12" height="32" rx="5" fill="#37474f"/>
+      <rect x="63" y="120" width="12" height="32" rx="5" fill="#37474f"/>
+      <ellipse cx="49" cy="155" rx="10" ry="5" fill="#1f1f1f"/>
+      <ellipse cx="72" cy="155" rx="10" ry="5" fill="#1f1f1f"/>
+      <path d="M38,86 L23,104 M82,86 L98,110" stroke="#7c4a2d" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <rect x="34" y="70" width="52" height="56" rx="15" fill="#f2762e"/>
+      <path d="M42,74 L70,118" stroke="#fff3d6" stroke-width="6" opacity=".85"/>
+      <circle cx="38" cy="82" r="9" fill="#f2762e"/><circle cx="82" cy="82" r="9" fill="#f2762e"/>
+      <rect x="54" y="66" width="12" height="10" fill="#7c4a2d"/>
+      <circle cx="60" cy="44" r="27" fill="#7c4a2d"/>
+      <path d="M33,43 C34,18 50,11 63,12 C79,13 88,26 87,43 C78,30 66,25 54,27 C44,29 37,34 33,43 Z" fill="#14100e"/>
+      <circle cx="50" cy="46" r="2.8" fill="#1f1f1f"/><circle cx="70" cy="46" r="2.8" fill="#1f1f1f"/>
+      <path d="M45,40 Q50,37 55,40 M65,40 Q70,37 75,40" stroke="#1f1f1f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M52,55 Q60,64 69,55 Q60,58 52,55 Z" fill="#1f1f1f"/>
+      <circle cx="42" cy="55" r="4" fill="#c97b4a" opacity=".8"/><circle cx="78" cy="55" r="4" fill="#c97b4a" opacity=".8"/>
+    </symbol>
+
+    <!-- Git: the referee robot -->
+    <symbol id="gitbot" viewBox="0 0 120 165">
+      <rect x="45" y="124" width="12" height="28" rx="5" fill="#90a4ae"/>
+      <rect x="63" y="124" width="12" height="28" rx="5" fill="#90a4ae"/>
+      <ellipse cx="49" cy="156" rx="11" ry="5" fill="#37474f"/>
+      <ellipse cx="72" cy="156" rx="11" ry="5" fill="#37474f"/>
+      <path d="M36,92 L18,108 M84,92 L103,104" stroke="#90a4ae" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <circle cx="17" cy="110" r="7" fill="#eceff1" stroke="#1f1f1f" stroke-width="2.5"/>
+      <circle cx="105" cy="106" r="7" fill="#eceff1" stroke="#1f1f1f" stroke-width="2.5"/>
+      <rect x="30" y="82" width="60" height="50" rx="14" fill="#283593" stroke="#1f1f1f" stroke-width="3"/>
+      <path d="M60,100 L46,116 M60,100 L74,116" stroke="#fff" stroke-width="3.5" fill="none"/>
+      <circle cx="60" cy="98" r="5" fill="#ffd93d"/>
+      <circle cx="46" cy="118" r="5" fill="#7bd88f"/>
+      <circle cx="74" cy="118" r="5" fill="#7bd88f"/>
+      <rect x="54" y="74" width="12" height="10" fill="#90a4ae"/>
+      <rect x="21" y="42" width="9" height="20" rx="4" fill="#78909c" stroke="#1f1f1f" stroke-width="2.5"/>
+      <rect x="90" y="42" width="9" height="20" rx="4" fill="#78909c" stroke="#1f1f1f" stroke-width="2.5"/>
+      <line x1="60" y1="26" x2="60" y2="12" stroke="#1f1f1f" stroke-width="4"/>
+      <circle cx="60" cy="10" r="6" fill="#e53935" stroke="#1f1f1f" stroke-width="2.5"/>
+      <rect x="28" y="26" width="64" height="50" rx="13" fill="#eceff1" stroke="#1f1f1f" stroke-width="3.5"/>
+      <circle cx="48" cy="48" r="6.5" fill="#00acc1" stroke="#1f1f1f" stroke-width="2"/>
+      <circle cx="72" cy="48" r="6.5" fill="#00acc1" stroke="#1f1f1f" stroke-width="2"/>
+      <circle cx="50" cy="45" r="2" fill="#fff"/><circle cx="74" cy="45" r="2" fill="#fff"/>
+      <rect x="48" y="62" width="24" height="8" rx="3" fill="none" stroke="#1f1f1f" stroke-width="2.2"/>
+      <path d="M54,62 L54,70 M60,62 L60,70 M66,62 L66,70" stroke="#1f1f1f" stroke-width="1.8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="reveal"><div class="slides">
+
+<!-- 1 · Cover -->
+<section class="title comic" data-state="title-slide">
+  <div class="kicker">CCE 5001 · Lesson 03 · A comic you can read in 10 minutes</div>
+  <h1>The Great Branch Adventure</h1>
+  <p class="cover-sub">Git branching, merge conflicts and pull requests</p>
+  <div class="panels two" style="margin-top:26px">
+    <div class="panel warm">
+      <div class="row top">
+        <svg class="char big" role="img" aria-label="Asha with her laptop"><use href="#asha"/></svg>
+        <p class="bubble no-tail" style="font-size:27px">“I made one tiny fix — and I don’t want to break <b>everyone’s</b> code.”</p>
+      </div>
+    </div>
+    <div class="panel blue">
+      <div class="row top">
+        <svg class="char big" role="img" aria-label="Git the referee robot"><use href="#gitbot"/></svg>
+        <p class="bubble no-tail" style="font-size:27px">“Then don’t touch the shared copy. <b>Make a branch!</b>”</p>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="font-family:'Comic Neue',cursive;font-size:26px;margin-top:18px">Read this first — then do every step for real on your laptop, in the lesson page blocks 1–5.</p>
+</section>
+
+<!-- 2 · Why a branch -->
+<section class="comic">
+  <div class="kicker">Panel 1 · Why a branch?</div>
+  <h2>Don’t edit the <span class="pop">shared copy!</span></h2>
+  <div class="panels two">
+    <div class="panel">
+      <span class="caption">main = the official file</span>
+      <div class="row">
+        <svg class="char" aria-hidden="true"><use href="#gitbot"/></svg>
+        <div>
+          <p class="bubble">“<code>main</code> is the copy <b>everyone</b> uses. A branch is your draft, in your own folder.”</p>
+          <p style="font-size:25px;margin:0">Think of a draft letter in <b>your</b> drawer, vs. the signed letter in the <b>office file</b>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel green">
+      <span class="caption">Asha’s safe playground</span>
+      <div class="row">
+        <svg class="char" aria-hidden="true"><use href="#asha"/></svg>
+        <p class="bubble tail-r">“On a branch I can work slowly and badly — <b>to myself</b>. Nobody breaks.”</p>
+      </div>
+      <div class="row">
+        <svg class="char small" aria-hidden="true"><use href="#ravi"/></svg>
+        <p class="bubble no-tail" style="font-size:23px">“Then we merge it back. <b>Small branches, small conflicts.</b>”</p>
+      </div>
+    </div>
+  </div>
+  <p class="take">A branch lets you build a change without breaking <code>main</code> for others.</p>
+</section>
+
+<!-- 3 · Branch = name tag -->
+<section class="comic">
+  <div class="kicker">Panel 2 · Meet the branch</div>
+  <h2>A branch is just a <span class="pop">name tag</span> on a commit</h2>
+  <div class="panels two">
+    <div class="panel">
+      <span class="caption">Create one — it costs nothing</span>
+      <pre class="term"><span class="cmd">git switch -c feature/power</span></pre>
+      <p style="font-size:25px;margin:0">Asha adds <code>power(a, b)</code> to <code>calc.py</code> and commits:</p>
+      <pre class="term"><span class="cmd">git commit -am "feat(calc): add a power function"</span></pre>
+      <svg class="graph" viewBox="0 0 520 150" role="img" aria-label="Two commits in a line. main points to the older commit; feature/power and HEAD point to the new power commit.">
+        <line class="edge main" x1="70" y1="92" x2="450" y2="92"/>
+        <circle class="node" cx="70" cy="92" r="15"/><circle class="node feat" cx="260" cy="92" r="15"/><circle class="node merge" cx="450" cy="92" r="15"/>
+        <rect class="tagmain" x="218" y="18" width="84" height="30" rx="6"/><text class="tag" x="260" y="39" text-anchor="middle">feature/power</text>
+        <line x1="260" y1="48" x2="260" y2="74" stroke="#1d6a33" stroke-width="3"/>
+        <rect x="402" y="18" width="96" height="30" rx="6" fill="#b3261e"/><text class="tag" x="450" y="39" text-anchor="middle">HEAD = you</text>
+        <line x1="450" y1="48" x2="450" y2="74" stroke="#b3261e" stroke-width="3"/>
+        <rect class="tagmain" x="36" y="118" width="68" height="28" rx="6"/><text class="tag" x="70" y="137" text-anchor="middle">main</text>
+        <text class="cap" x="260" y="132" text-anchor="middle">each commit moves the name along →</text>
+      </svg>
+    </div>
+    <div class="panel warm">
+      <span class="caption">Naming your branch</span>
+      <div class="row top">
+        <svg class="char" aria-hidden="true"><use href="#asha"/></svg>
+        <p class="bubble no-tail">“<code>HEAD</code> tells Git which branch I’m on. Right now: <b>feature/power</b>.”</p>
+      </div>
+      <p style="font-size:25px;margin:0"><b>Our rule:</b> <code>feature/</code> for something new, <code>fix/</code> for a bug fix — then 2–3 hyphen words.<br>
+      <span class="muted">The <code>/</code> is part of the name, not a folder.</span></p>
+    </div>
+  </div>
+  <p class="take">Branch = a name pointing at one commit. <code>HEAD</code> = where you are now.</p>
+</section>
+
+<!-- 4 · Fast-forward -->
+<section class="comic">
+  <div class="kicker">Panel 3 · The easy merge</div>
+  <h2>Fast-forward: the name tag just <span class="pop">slides!</span></h2>
+  <div class="panels two">
+    <div class="panel">
+      <span class="caption red">Wait — my code vanished?!</span>
+      <div class="row top">
+        <svg class="char" aria-hidden="true"><use href="#asha"/></svg>
+        <p class="bubble no-tail">“I ran <code>git switch main</code>… and <code>power</code> is <b>gone</b> from calc.py!”</p>
+      </div>
+      <div class="row top">
+        <svg class="char small" aria-hidden="true"><use href="#gitbot"/></svg>
+        <p class="bubble no-tail warm" style="font-size:23px">“No! <b>The files follow the branch.</b> Your commit is safe on feature/power.”</p>
+      </div>
+    </div>
+    <div class="panel blue">
+      <span class="caption">Now merge it back</span>
+      <pre class="term"><span class="cmd">git merge feature/power</span>
+<span class="out">Fast-forward</span>
+<span class="out"> calc.py | 4 ++++</span></pre>
+      <div class="row top">
+        <svg class="char small" aria-hidden="true"><use href="#gitbot"/></svg>
+        <p class="bubble no-tail" style="font-size:23px">“main had <b>nothing new</b>, so I slid the name <code>main</code> forward. No new commit!”</p>
+      </div>
+      <p class="sfx sm" style="text-align:center">ZOOM!</p>
+    </div>
+  </div>
+  <p class="take">Fast-forward = the name moves, no new commit. Clean up: <code>git branch -d feature/power</code>.</p>
+</section>
+
+<!-- 5 · Merge commit + hook -->
+<section class="comic">
+  <div class="kicker">Panel 4 · The harder merge</div>
+  <h2>Merge commit: history <span class="pop">splits, then joins</span></h2>
+  <div class="panels two">
+    <div class="panel">
+      <span class="caption">Both sides work at once</span>
+      <svg class="graph" viewBox="0 0 540 210" role="img" aria-label="Branch graph: base commit splits into main (adds gitignore change) and feature/modulo (adds modulo). Both lines join at a new merge commit with two parents.">
+        <path class="edge main" d="M70,105 L240,105 L240,45 L430,45"/>
+        <path class="edge feat" d="M70,105 L240,105 L240,165 L430,45" stroke-dasharray="1 0"/>
+        <circle class="node merge" cx="70" cy="105" r="16"/><text x="70" y="111" text-anchor="middle" style="font-weight:700">1</text>
+        <circle class="node main" cx="240" cy="45" r="16"/><text x="240" y="51" text-anchor="middle" style="font-weight:700">2</text>
+        <circle class="node feat" cx="240" cy="165" r="16"/><text x="240" y="171" text-anchor="middle" style="font-weight:700">3</text>
+        <circle class="node merge" cx="452" cy="45" r="21"/>
+        <path d="M442,38 L462,52 M462,38 L442,52" stroke="#1f1f1f" stroke-width="4"/>
+        <text class="tag" x="452" y="90" text-anchor="middle" style="fill:#1f1f1f">merge commit</text>
+        <text class="cap" x="70" y="145" text-anchor="middle">1 · base</text>
+        <text class="cap" x="240" y="20" text-anchor="middle">2 · main: .gitignore</text>
+        <text class="cap" x="240" y="200" text-anchor="middle">3 · feature/modulo: calc.py</text>
+      </svg>
+      <p style="font-size:24px;margin:0">Git compares <b>base → main</b> and <b>base → feature</b>. Different files changed → keep both!</p>
+    </div>
+    <div class="panel warm">
+      <span class="caption red">Beep! The hook says no!</span>
+      <div class="codebox"><span class="bad">commit-msg: "Merge branch 'feature/modulo'"</span>
+<span class="bad">does not follow our commit rules.</span></div>
+      <div class="row top">
+        <svg class="char small" aria-hidden="true"><use href="#gitbot"/></svg>
+        <p class="bubble no-tail" style="font-size:23px">“<b>I</b> wrote that message — a hook shouldn’t refuse it. Let <code>Merge </code>/<code>Revert </code> first lines through, then <code>git commit --no-edit</code>.”</p>
+      </div>
+    </div>
+  </div>
+  <p class="take">3-way merge = base + two tips. A merge commit has <b>two parents</b>. commitlint skips Merge/Revert too (lesson 06).</p>
+</section>
+
+<!-- 6 · Conflict begins -->
+<section class="comic">
+  <div class="kicker">Panel 5 · Trouble</div>
+  <h2><span class="pop">CLASH!</span> Both sides change the same line</h2>
+  <div class="panels two">
+    <div class="panel green">
+      <span class="caption">Ravi · fix/divide-by-zero</span>
+      <div class="row top">
+        <svg class="char" aria-hidden="true"><use href="#ravi"/></svg>
+        <div class="codebox" style="flex:1">return a / b <span class="hl">if b != 0 else None</span></div>
+      </div>
+      <p style="font-size:24px;margin:0">“<code>divide(1, 0)</code> crashes. My fix: return <code>None</code>.”</p>
+    </div>
+    <div class="panel blue">
+      <span class="caption">Asha · main</span>
+      <div class="row top">
+        <svg class="char" aria-hidden="true"><use href="#asha"/></svg>
+        <div class="codebox" style="flex:1">return <span class="hl">round(a / b, 2)</span></div>
+      </div>
+      <p style="font-size:24px;margin:0">“And I want the answer rounded to 2 places.”</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:22px">
+    <div class="row top">
+      <svg class="char small" aria-hidden="true"><use href="#gitbot"/></svg>
+      <p class="bubble no-tail" style="flex:1;margin:0"><code>git merge fix/divide-by-zero</code> → <b>CONFLICT!</b> “Same line, two ways, since the base. Which do you want? <b>I cannot know — you decide.</b>”</p>
+      <p class="sfx sm">CLASH!</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Conflict markers -->
+<section class="comic">
+  <div class="kicker">Panel 6 · Reading the fight</div>
+  <h2>The markers tell you <span class="pop">who wrote what</span></h2>
+  <div class="panels" style="grid-template-columns:1.15fr 1fr">
+    <div class="panel">
+      <span class="caption">What Git wrote in calc.py</span>
+      <div class="codebox"><span class="bad">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+    return <span class="hl">round(a / b, 2)</span>
+<span class="bad">=======</span>
+    return a / b <span class="hl">if b != 0 else None</span>
+<span class="bad">&gt;&gt;&gt;&gt;&gt;&gt;&gt; fix/divide-by-zero</span></div>
+      <p style="font-size:24px;margin:0"><code>git status</code> → both modified: <code>calc.py</code></p>
+    </div>
+    <div class="panel warm">
+      <span class="caption">Three signposts</span>
+      <p style="font-size:26px;line-height:1.5;margin:0">
+        <b><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code></b> — start. Below: <b>your</b> branch (main, the rounding)<br>
+        <b><code>=======</code></b> — divider between the two versions<br>
+        <b><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code></b> — end. Above: the branch merging in (the zero check)</p>
+    </div>
+  </div>
+  <div class="panels two" style="margin-top:22px">
+    <div class="panel" style="border-color:#b3261e">
+      <p style="font-size:24px;margin:0"><b style="color:#b3261e">Trap!</b> Git will commit the markers if you let it. Run <code>git diff --check</code> before <code>git add</code>.</p>
+    </div>
+    <div class="panel green">
+      <p style="font-size:24px;margin:0"><b>Escape hatch:</b> <code>git merge --abort</code> puts everything back as it was.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Resolve -->
+<section class="comic">
+  <div class="kicker">Panel 7 · You are the referee now</div>
+  <h2>Neither button is enough — <span class="pop">combine them!</span></h2>
+  <div class="panels three">
+    <div class="panel blue">
+      <span class="caption">LOCAL = main</span>
+      <div class="codebox" style="font-size:19px">return <span class="hl">round(a / b, 2)</span></div>
+      <p style="font-size:23px;margin:0">Asha’s rounding</p>
+    </div>
+    <div class="panel green">
+      <span class="caption">REMOTE = the fix</span>
+      <div class="codebox" style="font-size:19px">return a / b <span class="hl">if b != 0 else None</span></div>
+      <p style="font-size:23px;margin:0">Ravi’s zero check</p>
+    </div>
+    <div class="panel warm">
+      <span class="caption">RESULT = your decision</span>
+      <div class="codebox" style="font-size:19px">return <span class="ok">round(a / b, 2) if b != 0 else None</span></div>
+      <p style="font-size:23px;margin:0"><b>Both!</b> Type the ending yourself, then Complete Merge.</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <div class="row top">
+      <svg class="char small" aria-hidden="true"><use href="#asha"/></svg>
+      <p class="bubble no-tail" style="font-size:22px;margin:0">“Both edits touch the <b>end of the same line</b>, so no button joins them correctly. I start from LOCAL, add the zero check, and <b>read the Result</b> before I go on.”</p>
+    </div>
+    <pre class="term" style="margin:10px 0 0;font-size:19px"><span class="cmd">git diff --staged</span>   <span class="cm"># check the one line</span>
+<span class="cmd">git commit --no-edit</span> <span class="cm"># finish the merge</span></pre>
+  </div>
+</section>
+
+<!-- 9 · Pull request -->
+<section class="comic">
+  <div class="kicker">Panel 8 · A merge with an audience</div>
+  <h2>Enter the <span class="pop">pull request!</span></h2>
+  <div class="panels two">
+    <div class="panel">
+      <span class="caption">Local merges have no readers</span>
+      <div class="row top">
+        <svg class="char" aria-hidden="true"><use href="#gitbot"/></svg>
+        <p class="bubble no-tail">“A local merge: nobody reads your code first. <b>Push the branch to GitHub</b> and ask — that ask is a pull request.”</p>
+      </div>
+      <p style="font-size:24px;margin:0">A PR is a <b>branch + a conversation</b>: the changes, the comments, later the CI checks — one page.</p>
+    </div>
+    <div class="panel warm">
+      <span class="caption">Open one in 4 steps</span>
+      <ol style="font-size:24px;line-height:1.45;margin:0 0 0 1.1em">
+        <li>New <b>empty, public</b> repo <code>git-hooks-practice</code></li>
+        <li><code>git remote add origin …</code> · <code>git push -u origin main</code></li>
+        <li>Branch <code>feature/percent</code> → commit → <code>git push -u origin feature/percent</code></li>
+        <li>Open the PR: title <code>feat(calc): add a percent function</code>, say what it does + how to test it</li>
+      </ol>
+    </div>
+  </div>
+  <p class="take">A pull request = a request to merge into <code>main</code>, where teammates read it <b>before</b> it joins.</p>
+</section>
+
+<!-- 10 · Review loop -->
+<section class="comic">
+  <div class="kicker">Panel 9 · Ravi reviews</div>
+  <h2>Reviewer asks → you push → <span class="pop">PR updates!</span></h2>
+  <div class="panels three">
+    <div class="panel blue">
+      <span class="caption">1 · Ravi comments</span>
+      <div class="row top">
+        <svg class="char small" aria-hidden="true"><use href="#ravi"/></svg>
+        <p class="bubble no-tail" style="font-size:22px">“Please add a <b>docstring</b> that says what <code>percent</code> returns.”</p>
+      </div>
+      <p style="font-size:22px;margin:0" class="muted">Files changed → + on the line → Start a review → Comment</p>
+    </div>
+    <div class="panel warm">
+      <span class="caption">2 · Asha answers</span>
+      <pre class="term"><span class="cmd">git commit -am "docs(calc): explain what percent returns"</span>
+<span class="cmd">git push</span></pre>
+      <p style="font-size:23px;margin:0">On the <b>same branch</b>. The PR shows the new commit by itself.</p>
+    </div>
+    <div class="panel green">
+      <span class="caption">3 · Resolve</span>
+      <div class="row top">
+        <svg class="char small" aria-hidden="true"><use href="#asha"/></svg>
+        <p class="bubble no-tail" style="font-size:22px">“Reply ‘Done’ and <b>Resolve conversation</b>.”</p>
+      </div>
+      <p style="font-size:22px;margin:0">No closing, no new PR, never edit main directly.</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:22px">
+    <p style="font-size:24px;margin:0"><b>Footnote:</b> a neighbour without write access can <i>comment</i>, but GitHub won’t count their <i>Approve</i>. On a real team, collaborators + branch rules can require one approval before merging.</p>
+  </div>
+</section>
+
+<!-- 11 · Merge on GitHub + sync -->
+<section class="comic">
+  <div class="kicker">Panel 10 · The grand finale</div>
+  <h2>Merge on GitHub, then <span class="pop">sync your laptop</span></h2>
+  <div class="panels two">
+    <div class="panel green">
+      <span class="caption">On GitHub</span>
+      <p style="font-size:26px;margin:0 0 10px"><b style="color:#1d6a33">● Merge pull request</b> → Confirm merge → Delete branch</p>
+      <div class="row top">
+        <svg class="char small" aria-hidden="true"><use href="#gitbot"/></svg>
+        <p class="bubble no-tail" style="font-size:23px">“Same 3-way merge, on GitHub’s copy of main — a merge commit with <b>two parents</b>.”</p>
+      </div>
+    </div>
+    <div class="panel blue">
+      <span class="caption">Back on your laptop</span>
+      <pre class="term"><span class="cmd">git switch main</span>
+<span class="cmd">git pull</span>          <span class="cm"># Fast-forward!</span>
+<span class="cmd">git fetch --prune</span>
+<span class="cmd">git branch -d feature/percent</span></pre>
+      <p style="font-size:23px;margin:0">Your main had nothing new → <code>git pull</code> is a <b>fast-forward</b> (panel 3 again!).</p>
+    </div>
+  </div>
+  <p class="take">GitHub’s button makes a merge commit too. Then <code>pull</code> fast-forwards your laptop.</p>
+</section>
+
+<!-- 12 · Final graph -->
+<section class="comic">
+  <div class="kicker">Panel 11 · The whole story</div>
+  <h2>Split, join. Split, join. <span class="pop">Nothing lost!</span></h2>
+  <div class="panels" style="grid-template-columns:1.2fr 1fr">
+    <div class="panel">
+      <span class="caption">Your history at the end</span>
+      <div class="codebox" style="font-size:16px;line-height:1.35">*   <span class="hl">Merge pull request #1 …/feature/percent</span>   <span class="cm">← made on GitHub</span>
+|\
+| * docs(calc): explain what percent returns
+| * feat(calc): add a percent function
+|/
+*   <span class="hl">Merge branch 'fix/divide-by-zero'</span>       <span class="cm">← made on your laptop</span>
+|\
+| * fix(calc): return None when dividing by zero
+* | feat(calc): round division to two decimal places
+|/
+* build(hooks): accept merge and revert messages from git</div>
+      <p style="font-size:21px;margin:8px 0 0">Two merge commits — both <b>3-way merges</b>. Hashes will differ on your machine; the shape won’t.</p>
+    </div>
+    <div class="panel warm">
+      <span class="caption">Checkpoint ★</span>
+      <ul class="checklist" style="font-size:24px">
+        <li><code>git branch -a</code> → only <code>main</code> + <code>origin/main</code></li>
+        <li><code>git status</code> → clean, up to date</li>
+        <li>GitHub shows <b>1 merged</b> pull request</li>
+      </ul>
+      <div class="row top" style="margin-top:10px">
+        <svg class="char small" aria-hidden="true"><use href="#asha"/></svg>
+        <p class="bubble no-tail" style="font-size:23px">“Every branch commit is still in the history!”</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · Check yourself -->
+<section class="comic">
+  <div class="kicker">Check yourself · CO1 · BL2</div>
+  <h2>Four quick questions — stars for answers!</h2>
+  <div class="panels two">
+    <div class="panel">
+      <p class="q" style="font-size:28px;margin-top:0">1. <code>git merge feature/x</code> prints <b>Fast-forward</b>. What happened?</p>
+      <div class="a fragment">main moved forward to the branch’s commit — <b>no new commit</b>.</div>
+      <p class="q" style="font-size:28px">2. Lines between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code> are…</p>
+      <div class="a fragment">…the version on the <b>branch you are on</b>.</div>
+    </div>
+    <div class="panel">
+      <p class="q" style="font-size:28px;margin-top:0">3. A reviewer asks for a change on your open PR. You…</p>
+      <div class="a fragment"><b>Commit on the same branch and push.</b> The PR updates itself.</div>
+      <p class="q" style="font-size:28px">4. PR merged on GitHub; your laptop’s main is behind. <code>git pull</code>…</p>
+      <div class="a fragment"><b>Fast-forwards</b> main to GitHub’s merge commit.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · Exit + next -->
+<section class="comic">
+  <div class="kicker">Exit question · CO1 · BL2</div>
+  <h2>Now do it <span class="pop">for real!</span></h2>
+  <p class="q" style="font-size:34px">Explain what a pull request adds to a plain <code>git merge</code> on your laptop — and what happens to an open PR when you push another commit to its branch.</p>
+  <div class="a fragment">A PR puts the change on a <b>shared page before it reaches main</b>: teammates read the diff, comment, ask for changes (CI runs there from lesson 06). Pushing to the branch <b>updates the PR by itself</b> — no new PR needed.</div>
+  <div class="panels two" style="margin-top:20px">
+    <div class="panel warm">
+      <span class="caption">Your next mission</span>
+      <p style="font-size:25px;margin:0">Lesson page <b>blocks 1–5</b>, in your <code>git-hooks-practice</code> repo. Type every command yourself; stop at each checkpoint.</p>
+    </div>
+    <div class="panel blue">
+      <span class="caption">Coming in lesson 04</span>
+      <p style="font-size:25px;margin:0">How does a <b>whole team</b> use branches? Trunk-based development vs GitFlow — and which one to pick.</p>
+    </div>
+  </div>
+  <p style="font-family:'Comic Neue',cursive;font-size:24px;margin-top:16px">Read next: <a href="../lessons/03.git-branching-pull-requests.html">Lesson 03 page</a> · <a href="https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging">Pro Git: Basic Branching and Merging</a> · <a href="../lessons/04.git-workflows.html">Lesson 04</a></p>
+</section>
+
+</div></div>
+
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/plugin/notes.js"></script>
+<script src="vendor/reveal/plugin/highlight.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1280,
+    height: 720,
+    margin: 0.04,
+    center: false,
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    plugins: [RevealNotes, RevealHighlight]
+  });
+</script>
+</body>
+</html>

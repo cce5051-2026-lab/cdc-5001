@@ -1,0 +1,83 @@
+/* Comic style for lesson decks read like an adventure comic.
+   Loaded after deck.css: keeps reveal layout/tokens, adds panels, speech
+   bubbles, captions and sound effects. Light only, like deck.css. */
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap');
+
+.reveal section.comic{padding-top:22px}
+.reveal section.comic{
+  background-image:radial-gradient(circle,rgba(31,31,31,.08) 1.6px,transparent 1.8px);
+  background-size:20px 20px;
+}
+.reveal section.comic h1{font-family:"Bangers","Source Serif 4",Georgia,serif;font-size:98px;font-weight:400;letter-spacing:.03em;line-height:1.02}
+.reveal section.comic h2{font-family:"Bangers","Source Serif 4",Georgia,serif;font-size:52px;font-weight:400;letter-spacing:.03em;margin-bottom:.25em}
+.reveal section.comic .cover-sub{font-family:"Comic Neue","Comic Sans MS",cursive;font-size:34px;font-weight:700}
+.reveal section.comic h2 .pop{color:#b3261e}
+.reveal section.comic p,.reveal section.comic li{font-family:"Comic Neue","Comic Sans MS",cursive}
+.reveal section.comic .kicker{font-family:"Bangers","JetBrains Mono",monospace;font-size:22px;letter-spacing:.12em}
+
+.reveal .panels{display:grid;gap:22px;align-items:stretch}
+.reveal .panels.two{grid-template-columns:1fr 1fr}
+.reveal .panels.three{grid-template-columns:1fr 1fr 1fr}
+.reveal .panel{position:relative;background:#fff;border:4px solid #1f1f1f;border-radius:6px;
+  box-shadow:7px 7px 0 #1f1f1f;padding:18px 20px 14px}
+.reveal .panel.blue{background:#e0ecf9}
+.reveal .panel.warm{background:#fff3d6}
+.reveal .panel.green{background:#e2f1e6}
+
+.reveal .caption{display:inline-block;background:#ffd93d;border:3px solid #1f1f1f;border-radius:4px;
+  box-shadow:3px 3px 0 #1f1f1f;padding:3px 12px 5px;margin:0 0 12px;
+  font-family:"Bangers","Comic Neue",cursive;font-size:24px;letter-spacing:.05em;transform:rotate(-1.2deg)}
+.reveal .caption.red{background:#ff6b5e;color:#fff}
+
+.reveal .row{display:flex;gap:14px;align-items:flex-end}
+.reveal .row.top{align-items:flex-start}
+.reveal svg.char{flex:none;height:132px;width:auto}
+.reveal svg.char.big{height:170px}
+.reveal svg.char.small{height:92px}
+
+/* Speech bubbles: white card, black outline, little tail */
+.reveal .bubble{position:relative;background:#fff;border:3px solid #1f1f1f;border-radius:18px;
+  padding:10px 16px;font-family:"Comic Neue","Comic Sans MS",cursive;font-size:25px;line-height:1.3;margin:0 0 14px}
+.reveal .bubble::after{content:"";position:absolute;left:26px;bottom:-11px;width:18px;height:18px;
+  background:inherit;border-right:3px solid #1f1f1f;border-bottom:3px solid #1f1f1f;transform:rotate(45deg)}
+.reveal .bubble.tail-r::after{left:auto;right:26px}
+.reveal .bubble.no-tail::after{display:none}
+.reveal .bubble b{font-weight:700}
+.reveal .bubble.warm{background:#fff3d6}
+.reveal .bubble.blue{background:#e0ecf9}
+
+/* Sound effects and shouts */
+.reveal .sfx{font-family:"Bangers","Comic Neue",cursive;font-size:64px;line-height:1;color:#b3261e;
+  letter-spacing:.04em;transform:rotate(-7deg);text-shadow:3px 3px 0 #ffd93d;margin:.1em 0}
+.reveal .sfx.blue{color:#0a5fb4;transform:rotate(5deg)}
+.reveal .sfx.sm{font-size:44px}
+
+/* Code inside a panel: same mono as deck.css, comic frame */
+.reveal .panel pre.term{border:3px solid #1f1f1f;box-shadow:4px 4px 0 #1f1f1f;background:#f1eee2;margin:0 0 12px}
+.reveal .codebox{font-family:"JetBrains Mono",monospace;font-size:22px;line-height:1.45;background:#f1eee2;
+  border:3px solid #1f1f1f;border-radius:6px;box-shadow:4px 4px 0 #1f1f1f;padding:12px 16px;margin:0 0 12px;white-space:pre-wrap}
+.reveal .codebox .hl{color:#0a5fb4;font-weight:600}
+.reveal .codebox .bad{color:#b3261e;font-weight:600}
+.reveal .codebox .ok{color:#1d6a33;font-weight:600}
+.reveal .codebox .cm{color:#6b6b6b;font-style:italic}
+
+/* Branch-graph diagrams inside panels */
+.reveal svg.graph{display:block;width:100%;height:auto;margin:0 auto}
+.graph text{font-family:"JetBrains Mono",monospace;font-size:19px;fill:#1f1f1f}
+.graph text.cap{font-family:"Comic Neue","Comic Sans MS",cursive;font-size:21px;font-weight:700}
+.graph .node{fill:#fff;stroke:#1f1f1f;stroke-width:3.5}
+.graph .node.main{fill:#e0ecf9;stroke:#0a5fb4}
+.graph .node.feat{fill:#e2f1e6;stroke:#1d6a33}
+.graph .node.merge{fill:#ffd93d}
+.graph .edge{stroke:#1f1f1f;stroke-width:4;fill:none}
+.graph .edge.main{stroke:#0a5fb4}
+.graph .edge.feat{stroke:#1d6a33}
+.graph .tagmain{fill:#0a5fb4}
+.graph .tagfeat{fill:#1d6a33}
+.graph text.tag{fill:#fff;font-weight:600;font-size:17px}
+
+/* Check slides */
+.reveal .checklist{list-style:none;margin-left:0}
+.reveal .checklist li{font-size:28px;margin:.35em 0}
+.reveal .checklist li::before{content:"★ ";color:#b3261e}
+.reveal .q{font-family:"Comic Neue","Comic Sans MS",cursive}
